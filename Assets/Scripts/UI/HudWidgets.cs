@@ -26,7 +26,19 @@ namespace WaterChaos.UI
 
         private static Font s_font;
 
-        public static Font Font => s_font != null ? s_font : (s_font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+        /// <summary>
+        /// UI font with Ukrainian letters, shipped with the game (Resources/Fonts): the built-in font has no Cyrillic
+        /// and takes it from system fonts, which do not exist in a WebGL build.
+        /// </summary>
+        public static Font Font => s_font != null ? s_font : (s_font = LoadFont());
+
+        private const string FontPath = "Fonts/PTSans-Regular";
+
+        private static Font LoadFont()
+        {
+            Font font = Resources.Load<Font>(FontPath);
+            return font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        }
 
         /// <summary>Screen-space overlay canvas scaled for 1920x1080, child of <paramref name="parent"/>.</summary>
         public static Canvas CreateCanvas(Transform parent, string name, int sortingOrder)

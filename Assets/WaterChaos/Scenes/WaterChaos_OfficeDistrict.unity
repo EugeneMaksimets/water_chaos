@@ -3250,7 +3250,7 @@ TextMesh:
   m_FontSize: 100
   m_FontStyle: 0
   m_RichText: 1
-  m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Font: {fileID: 12800000, guid: c51e7b72cb1b44b79755012bf87742f7, type: 3}
   m_Color:
     serializedVersion: 2
     rgba: 4279900698
@@ -7157,7 +7157,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_Font: {fileID: 12800000, guid: c51e7b72cb1b44b79755012bf87742f7, type: 3}
     m_FontSize: 20
     m_FontStyle: 0
     m_BestFit: 0
@@ -7374,7 +7374,7 @@ TextMesh:
   m_FontSize: 100
   m_FontStyle: 0
   m_RichText: 1
-  m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Font: {fileID: 12800000, guid: c51e7b72cb1b44b79755012bf87742f7, type: 3}
   m_Color:
     serializedVersion: 2
     rgba: 4279900698
@@ -18217,7 +18217,7 @@ TextMesh:
   m_FontSize: 100
   m_FontStyle: 0
   m_RichText: 1
-  m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Font: {fileID: 12800000, guid: c51e7b72cb1b44b79755012bf87742f7, type: 3}
   m_Color:
     serializedVersion: 2
     rgba: 4279900698
@@ -22098,7 +22098,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_Font: {fileID: 12800000, guid: c51e7b72cb1b44b79755012bf87742f7, type: 3}
     m_FontSize: 20
     m_FontStyle: 0
     m_BestFit: 0
@@ -23002,7 +23002,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_Font: {fileID: 12800000, guid: c51e7b72cb1b44b79755012bf87742f7, type: 3}
     m_FontSize: 20
     m_FontStyle: 0
     m_BestFit: 0
@@ -23663,7 +23663,7 @@ TextMesh:
   m_FontSize: 100
   m_FontStyle: 0
   m_RichText: 1
-  m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Font: {fileID: 12800000, guid: c51e7b72cb1b44b79755012bf87742f7, type: 3}
   m_Color:
     serializedVersion: 2
     rgba: 4279900698
@@ -24318,7 +24318,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_Font: {fileID: 12800000, guid: c51e7b72cb1b44b79755012bf87742f7, type: 3}
     m_FontSize: 20
     m_FontStyle: 0
     m_BestFit: 0
@@ -34029,7 +34029,7 @@ TextMesh:
   m_FontSize: 100
   m_FontStyle: 0
   m_RichText: 1
-  m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Font: {fileID: 12800000, guid: c51e7b72cb1b44b79755012bf87742f7, type: 3}
   m_Color:
     serializedVersion: 2
     rgba: 4279900698
@@ -40841,7 +40841,7 @@ TextMesh:
   m_FontSize: 100
   m_FontStyle: 0
   m_RichText: 1
-  m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Font: {fileID: 12800000, guid: c51e7b72cb1b44b79755012bf87742f7, type: 3}
   m_Color:
     serializedVersion: 2
     rgba: 4279900698
@@ -42194,7 +42194,7 @@ TextMesh:
   m_FontSize: 100
   m_FontStyle: 0
   m_RichText: 1
-  m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Font: {fileID: 12800000, guid: c51e7b72cb1b44b79755012bf87742f7, type: 3}
   m_Color:
     serializedVersion: 2
     rgba: 4279900698
@@ -48131,7 +48131,7 @@ TextMesh:
   m_FontSize: 100
   m_FontStyle: 0
   m_RichText: 1
-  m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Font: {fileID: 12800000, guid: c51e7b72cb1b44b79755012bf87742f7, type: 3}
   m_Color:
     serializedVersion: 2
     rgba: 4279900698
@@ -52842,7 +52842,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_Font: {fileID: 12800000, guid: c51e7b72cb1b44b79755012bf87742f7, type: 3}
     m_FontSize: 30
     m_FontStyle: 1
     m_BestFit: 0

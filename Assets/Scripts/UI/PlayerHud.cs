@@ -72,7 +72,7 @@ namespace WaterChaos.UI
                 return;
             }
 
-            _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            _font = HudWidgets.Font;
             _solidSprite = CreateCircleSprite(4, 0f, false);
 
             Transform canvas = CreateCanvas();

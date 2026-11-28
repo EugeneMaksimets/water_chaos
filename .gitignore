@@ -42,3 +42,8 @@ sysinfo.txt
 Thumbs.db
 
 ROADMAP.md
+
+# Build leftovers (Burst writes them to the project root when building WebGL)
+/Data/
+*_BurstDebugInformation_DoNotShip/
+*_BackUpThisFolder_ButDontShipItWithYourGame/
