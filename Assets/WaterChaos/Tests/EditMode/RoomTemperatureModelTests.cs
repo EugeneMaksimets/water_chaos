@@ -664,6 +664,37 @@ namespace WaterChaos.Tests
             Assert.AreEqual(0, room.MaxFires);
         }
 
+        // ── Min spread temperature ──
+
+        [Test]
+        public void AllowsFireSpread_BelowMinSpreadTemperature_False()
+        {
+            RoomTemperatureModel room = CreateRoom();       // 25 °C
+            room.SetMinSpreadTemperature(50f);
+
+            Assert.IsFalse(room.AllowsFireSpread);
+        }
+
+        [Test]
+        public void AllowsFireSpread_AtMinSpreadTemperature_True()
+        {
+            RoomTemperatureModel room = CreateRoom();
+            room.SetMinSpreadTemperature(50f);
+            room.AddHeat(25f);                              // 50 °C
+
+            Assert.IsTrue(room.AllowsFireSpread);
+        }
+
+        [Test]
+        public void SetMinSpreadTemperature_NaN_RemovesTheLimit()
+        {
+            RoomTemperatureModel room = CreateRoom();
+            room.SetMinSpreadTemperature(50f);
+            room.SetMinSpreadTemperature(float.NaN);
+
+            Assert.IsTrue(room.AllowsFireSpread);
+        }
+
         private const float FireFloor = 40f;
         private const float FloorRise = 2f;
 

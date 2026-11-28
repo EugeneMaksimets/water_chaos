@@ -17,9 +17,11 @@ namespace WaterChaos.Tests
             bool pumpOn = false,
             bool regularOutletBusy = false,
             bool hasWater = true,
-            bool destinationFull = false)
+            bool destinationFull = false,
+            bool isPump = true)
         {
-            PumpMenuContext context = new PumpMenuContext(holdsHose, carriesEnd, outletAttached, hoseState, pumpOn, regularOutletBusy, hasWater, destinationFull);
+            PumpMenuContext context = new PumpMenuContext(holdsHose, carriesEnd, outletAttached, hoseState, pumpOn,
+                regularOutletBusy, hasWater, destinationFull, isPump);
             PumpMenuRules.Collect(context, _actions);
             return _actions;
         }
@@ -102,12 +104,37 @@ namespace WaterChaos.Tests
         }
 
         [Test]
-        public void NozzleOnRegularOutlet_TransferMenuDoesNotDriveThePump()
+        public void NozzleOnPump_PumpOff_OffersTurnOnOnly()
         {
-            List<PumpMenuAction> actions = Collect(pumpOn: true, regularOutletBusy: true);
+            List<PumpMenuAction> actions = Collect(outletAttached: false, hoseState: TransferHoseState.Stored,
+                regularOutletBusy: true);
 
-            CollectionAssert.DoesNotContain(actions, PumpMenuAction.TurnOn);
-            CollectionAssert.DoesNotContain(actions, PumpMenuAction.TurnOff);
+            CollectionAssert.AreEqual(new[] { PumpMenuAction.TurnOn }, actions);
+        }
+
+        [Test]
+        public void NozzleOnPump_PumpOn_OffersTurnOffOnly()
+        {
+            List<PumpMenuAction> actions = Collect(outletAttached: false, hoseState: TransferHoseState.Stored,
+                regularOutletBusy: true, pumpOn: true);
+
+            CollectionAssert.AreEqual(new[] { PumpMenuAction.TurnOff }, actions);
+        }
+
+        [Test]
+        public void NozzleOnPump_NoWater_NoTurnOn()
+        {
+            CollectionAssert.DoesNotContain(Collect(outletAttached: false, hoseState: TransferHoseState.Stored,
+                regularOutletBusy: true, hasWater: false), PumpMenuAction.TurnOn);
+        }
+
+        [Test]
+        public void NozzleOnHydrant_MenuDoesNotDriveIt()
+        {
+            List<PumpMenuAction> actions = Collect(outletAttached: false, hoseState: TransferHoseState.Stored,
+                regularOutletBusy: true, isPump: false);
+
+            CollectionAssert.IsEmpty(actions);
         }
     }
 }

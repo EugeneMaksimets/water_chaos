@@ -46,6 +46,7 @@ namespace WaterChaos.Pump
 
         private PumpModel _model;
         private bool _externalOutletConnected;
+        private bool _regularOutletOpen = true;
         private float _lastTickTime = -1f;
 
         /// <summary>Raised when the pump state changes; argument is the new state.</summary>
@@ -126,9 +127,14 @@ namespace WaterChaos.Pump
         /// </summary>
         public void SetExternalOutletConnected(bool connected) => _externalOutletConnected = connected;
 
+        /// <summary>
+        /// A nozzle valve on the regular outlet: closed, the outlet does not deliver, so a running pump draws no water.
+        /// </summary>
+        public void SetRegularOutletOpen(bool open) => _regularOutletOpen = open;
+
         private void RefreshOutlet()
         {
-            _model.SetOutletConnected((_outlet != null && _outlet.IsAttached) || _externalOutletConnected);
+            _model.SetOutletConnected((_outlet != null && _outlet.IsAttached && _regularOutletOpen) || _externalOutletConnected);
         }
 
         private void OnModelStateChanged(PumpState state) => StateChanged?.Invoke(state);

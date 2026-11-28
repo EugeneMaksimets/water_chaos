@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using WaterChaos.Hose;
 using WaterChaos.Interaction;
+using WaterChaos.Pump;
 using WaterChaos.Water;
 using WaterChaos.Sounds;
 
@@ -37,6 +38,7 @@ namespace WaterChaos.Player
         private string _connectText = "Під'єднати " + DefaultItemName;
         private string _disconnectText = "Від'єднати " + DefaultItemName;
         private HoseController _hose;
+        private NozzleValve _valve;
         private WaterConnectionPoint _connected;
         private WaterConnectionPoint _target;
         private Action _interactTarget;
@@ -54,6 +56,13 @@ namespace WaterChaos.Player
         public event Action<WaterConnectionPoint> Connecting;
 
         public WaterConnectionPoint Connected => _connected;
+
+        /// <summary>What "Water On/Off" and the wheel control: the nozzle valve on a pump, otherwise the source itself.</summary>
+        public IWaterSourceControl SourceControl =>
+            _connected == null ? null : UsesValve ? _valve : _connected.Control;
+
+        /// <summary>A nozzle with a valve is on a pump: the pump runs from its menu, the valve opens the flow.</summary>
+        private bool UsesValve => _valve != null && _connected != null && _connected.Source is PumpController;
 
         /// <summary>Connection point under the crosshair that the menu action would act on; null if none.</summary>
         public WaterConnectionPoint Target => _target;
@@ -114,8 +123,9 @@ namespace WaterChaos.Player
         /// <summary>A hose end came into the hands: interact now connects what it feeds (a nozzle stream, a splitter) and its optional hose.</summary>
         /// <param name="kept">Point the item stayed connected to while it lay in the world (see <see cref="ReleaseNozzle"/>); null if none.</param>
         /// <param name="itemName">Name in the menu, e.g. "Nozzle" → "Connect Nozzle".</param>
+        /// <param name="valve">The nozzle's own valve, used on a pump; null for a splitter input.</param>
         public void AttachNozzle(IWaterFlowReceiver stream, HoseController hose, WaterConnectionPoint kept = null,
-            string itemName = DefaultItemName)
+            string itemName = DefaultItemName, NozzleValve valve = null)
         {
             DetachNozzle();
             if (stream == null)
@@ -123,6 +133,7 @@ namespace WaterChaos.Player
 
             _stream = stream;
             _hose = hose;
+            _valve = valve;
             string label = string.IsNullOrEmpty(itemName) ? DefaultItemName : itemName;
             _connectText = "Під'єднати " + label;
             _disconnectText = "Від'єднати " + label;
@@ -144,7 +155,8 @@ namespace WaterChaos.Player
         }
 
         /// <summary>
-        /// The nozzle was put down in the world: the source stops, but the hose stays attached to it.
+        /// The nozzle was put down in the world: the source stops (on a pump only the nozzle valve closes),
+        /// but the hose stays attached to it.
         /// Returns the point to hand back to <see cref="AttachNozzle"/> when the nozzle is picked up again.
         /// </summary>
         public WaterConnectionPoint ReleaseNozzle()
@@ -153,8 +165,9 @@ namespace WaterChaos.Player
             if (kept != null)
             {
                 kept.AttachmentLost -= _onAttachmentLost;
-                if (kept.Control != null)
-                    kept.Control.Stop();
+                IWaterSourceControl control = SourceControl;
+                if (control != null)
+                    control.Stop();
             }
 
             _connected = null;
@@ -176,6 +189,7 @@ namespace WaterChaos.Player
             }
 
             _stream = null;
+            _valve = null;
             enabled = false;
         }
 
@@ -289,7 +303,15 @@ namespace WaterChaos.Player
             _connected.Attach();
             Sound.PlayUI(SoundId.HoseConnect);
             _connected.AttachmentLost += _onAttachmentLost;
-            _stream.SetSource(point.Source);
+            if (UsesValve)
+            {
+                _valve.Connect((PumpController)point.Source);
+                _stream.SetSource(_valve);
+            }
+            else
+            {
+                _stream.SetSource(point.Source);
+            }
 
             if (_hose != null)
                 _hose.Connect(point);
@@ -300,6 +322,8 @@ namespace WaterChaos.Player
             _connected.AttachmentLost -= _onAttachmentLost;
             if (_connected.Control != null)
                 _connected.Control.Stop();
+            if (UsesValve)
+                _valve.Disconnect();
 
             _connected.Detach();
             _connected = null;

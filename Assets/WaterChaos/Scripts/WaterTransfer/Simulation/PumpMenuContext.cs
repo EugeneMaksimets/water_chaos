@@ -27,9 +27,13 @@ namespace WaterChaos.WaterTransfer
         /// <summary>The reservoir at the hose end is full.</summary>
         public bool DestinationFull { get; }
 
+        /// <summary>The source is a pump (its motor is started from this menu); false for a hydrant.</summary>
+        public bool IsPump { get; }
+
         public PumpMenuContext(bool holdsHose, bool carriesEnd, bool outletAttached, TransferHoseState hoseState,
-            bool pumpOn, bool regularOutletBusy, bool hasWater, bool destinationFull)
+            bool pumpOn, bool regularOutletBusy, bool hasWater, bool destinationFull, bool isPump)
         {
+            IsPump = isPump;
             HoldsHose = holdsHose;
             CarriesEnd = carriesEnd;
             OutletAttached = outletAttached;

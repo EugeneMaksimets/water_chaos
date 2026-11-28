@@ -57,6 +57,9 @@ namespace WaterChaos.Rooms
         [Tooltip("Most fires that may burn in the room at once: spreading and re-lighting stop at this number. 0 = no limit.")]
         [SerializeField, Min(0)] private int _maxFires;
 
+        [Tooltip("Below this temperature, in degrees Celsius (°C), fires in the room do not spread and no new fire starts here.")]
+        [SerializeField] private float _minSpreadTemperature = 50f;
+
         [Tooltip("Highest temperature the room can ever reach (°C). 0 = no cap.")]
         [SerializeField, Min(0f)] private float _maxTemperature;
 
@@ -123,6 +126,7 @@ namespace WaterChaos.Rooms
                 _coolingLimit, _initialFireHeat, _extinguishHeatLoss, _heatInterval, _heatPerInterval, _overheatCooling, _reigniteDelay);
             _model.SetMaxFires(_maxFires);
             _model.SetMaxTemperature(_maxTemperature);
+            _model.SetMinSpreadTemperature(_minSpreadTemperature);
             if (_useFireFloor)
                 _model.SetFireFloor(_fireFloor, _fireFloorRise);
 

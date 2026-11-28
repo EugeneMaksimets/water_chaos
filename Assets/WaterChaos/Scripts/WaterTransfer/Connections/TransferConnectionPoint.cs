@@ -114,12 +114,14 @@ namespace WaterChaos.WaterTransfer
         /// <summary>
         /// Starts the source: a pump at the pressure that gives <see cref="_transferFlowRate"/>
         /// (it refuses without water or a delivering outlet), a hydrant by opening its valve.
+        /// With the nozzle hose on the regular outlet the pump keeps the pressure the player set with the wheel.
         /// </summary>
         public void TurnOn()
         {
             if (_pump != null)
             {
-                _pump.SetTargetPressure(TransferRules.TargetPressureFor(_transferFlowRate, _pump.MaxFlowRate, _pump.MaxPressure));
+                if (!IsRegularOutletBusy)
+                    _pump.SetTargetPressure(TransferRules.TargetPressureFor(_transferFlowRate, _pump.MaxFlowRate, _pump.MaxPressure));
                 if (!_pump.isTurnOn)
                     _pump.Toggle();
                 return;

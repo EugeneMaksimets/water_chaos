@@ -17,7 +17,7 @@ namespace WaterChaos.UI
         private const float PlaceFailedShowTime = 2f;
 
         private const string ReturnText = "Повернись до насоса й увімкни його";
-        private const string PlaceFailedText = "Тут немає землі — шланг не покласти";
+        private const string PlaceFailedText = "Тут немає землі - шланг не покласти";
 
         [Header("References")]
         [SerializeField] private PlayerTransferHoseInteractor _interactor;
@@ -124,7 +124,7 @@ namespace WaterChaos.UI
                 case TransferStatus.SourceEmpty: return "Немає води: резервуар-джерело порожній";
                 case TransferStatus.NoWater: return "Немає джерела води: опусти насос у воду";
                 case TransferStatus.DestinationFull: return "Резервуар, куди качаєш, повний";
-                case TransferStatus.Interrupted: return "Насос працює — потік перервано";
+                case TransferStatus.Interrupted: return "Насос працює - потік перервано";
                 default: return null;
             }
         }

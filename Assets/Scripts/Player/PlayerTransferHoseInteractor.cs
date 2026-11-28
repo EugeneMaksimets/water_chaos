@@ -114,6 +114,13 @@ namespace WaterChaos.Player
         /// <summary>Hands are empty or hold a transfer hose, so nothing else (e.g. the nozzle) reacts at the pump.</summary>
         private bool HandsFreeForTransfer => _heldHose != null || _equipment == null || _equipment.Current == null;
 
+        /// <summary>The nozzle in the hands is connected to this pump: its menu may start and stop the motor.</summary>
+        private bool HoldsNozzleOn(TransferConnectionPoint point)
+        {
+            return point.Pump != null && _nozzleConnector != null && _nozzleConnector.Connected != null
+                && ReferenceEquals(_nozzleConnector.Connected.Source, point.Pump);
+        }
+
         private void Awake()
         {
             _body = GetComponent<CharacterController>();
@@ -153,8 +160,9 @@ namespace WaterChaos.Player
 
         public void CollectActions(PlayerInteraction player, List<InteractionAction> actions)
         {
-            // Hands empty or holding a transfer hose, so the pump menu does not compete with e.g. the nozzle.
-            if (TargetPoint != null && HandsFreeForTransfer)
+            // Hands empty or holding a transfer hose, so the pump menu does not compete with e.g. the nozzle;
+            // a nozzle connected to this pump may still start and stop its motor here.
+            if (TargetPoint != null && (HandsFreeForTransfer || HoldsNozzleOn(TargetPoint)))
             {
                 foreach (PumpMenuAction action in _menuActions)
                     actions.Add(new InteractionAction(GetLabel(action), TargetPoint, _pumpActions[(int)action]));
@@ -383,7 +391,8 @@ namespace WaterChaos.Player
                 point.IsTurnedOn,
                 point.IsRegularOutletBusy,
                 point.HasWater,
-                destinationFull);
+                destinationFull,
+                point.Pump != null);
 
             PumpMenuRules.Collect(context, _menuActions);
         }

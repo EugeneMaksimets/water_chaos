@@ -35,7 +35,7 @@ namespace WaterChaos.UI
                 return;
             }
 
-            _dropText = $"{PlayerControls.GetDisplayName(PlayerControl.Drop)} — покласти";
+            _dropText = $"{PlayerControls.GetDisplayName(PlayerControl.Drop)} - покласти";
 
             _notice.gameObject.SetActive(false);
             _hint.gameObject.SetActive(false);

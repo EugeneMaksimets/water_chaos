@@ -250,7 +250,7 @@ namespace WaterChaos.Mission
             _fade.rectTransform.anchorMax = Vector2.one;
 
             _skipHint = HudWidgets.CreateText("Skip Hint", root, new Vector2(760f, -490f), new Vector2(360f, 40f), 24, TextAnchor.MiddleRight);
-            _skipHint.text = "Пробіл — пропустити";
+            _skipHint.text = "Пробіл - пропустити";
             _skipHint.color = new Color(1f, 1f, 1f, 0.7f);
         }
 

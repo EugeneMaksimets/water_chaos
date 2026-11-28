@@ -19,7 +19,7 @@ namespace WaterChaos.UI
     {
         private const float BarWidth = 320f;
         private const string PressureHintText = "Колесо миші: тиск";
-        private const string NeedsWaterText = "Опусти насос у воду";
+        private const string NeedsWaterText = "Насос не в воді";
 
         /// <summary>Below the interaction prompts, in reference pixels (1920x1080).</summary>
         private static readonly Vector2 PressureHintPosition = new Vector2(0f, -200f);
@@ -33,6 +33,9 @@ namespace WaterChaos.UI
 
         [Tooltip("Its reference pressure fills the pressure bar, so the bar matches the stream range.")]
         [SerializeField] private WaterFlowTuning _tuning;
+
+        [Tooltip("Optional: while it shows a hint with a key, the one-time prompts here hide so the texts do not overlap. Empty = found in the scene.")]
+        [SerializeField] private MissionHintView _missionHints;
 
         [Header("Crosshair")]
         [Tooltip("Diameter of the center dot, in reference pixels (1920x1080).")]
@@ -88,6 +91,12 @@ namespace WaterChaos.UI
             _needsWaterHint.gameObject.SetActive(false);
         }
 
+        private void Start()
+        {
+            if (_missionHints == null)
+                _missionHints = FindAnyObjectByType<MissionHintView>();
+        }
+
         private void Update()
         {
             UpdateBars();
@@ -100,14 +109,19 @@ namespace WaterChaos.UI
             if (_needsWaterHint.gameObject.activeSelf != needsWater)
                 _needsWaterHint.gameObject.SetActive(needsWater);
 
+            // A mission hint with a key sits right below: the one-time mouse prompts wait until it is gone.
+            // They also wait while the nozzle's pump is not switched on yet (it is started from the pump menu).
+            bool blocked = (_missionHints != null && _missionHints.IsKeyHintShown)
+                || (_sourceControl != null && _sourceControl.WaitsForPump);
+
             // One hint at a time in the same place: pressure first, then how to take the hose off (right mouse button).
-            bool showPressure = _sourceControl != null && _sourceControl.ShowPressureHint;
+            bool showPressure = !blocked && _sourceControl != null && _sourceControl.ShowPressureHint;
             if (showPressure)
                 _pressureHint.Show(PressureHintText, PressureHintPosition.x, 1f);
             else
                 _pressureHint.Hide();
 
-            if (!showPressure && !needsWater && _hose.ShowDisconnectHint)
+            if (!blocked && !showPressure && !needsWater && _hose.ShowDisconnectHint)
                 _disconnectHint.Show(_hose.DisconnectText, PressureHintPosition.x, 1f);
             else
                 _disconnectHint.Hide();

@@ -53,6 +53,9 @@ namespace WaterChaos.UI
             _caption.gameObject.SetActive(false);
         }
 
+        /// <summary>A hint with a key prompt is on screen; it sits right under the HUD's one-time prompts.</summary>
+        public bool IsKeyHintShown => _owner != null && _shownPrompt != null;
+
         /// <summary>Shows a hint for <paramref name="owner"/>, replacing any other hint.</summary>
         public void Show(object owner, string text, bool showKey, PlayerControl key)
         {

@@ -24,23 +24,30 @@ namespace WaterChaos.WaterTransfer
         }
 
         /// <summary>
-        /// Hose attached (laid out or its end still carried), water at the intake, pump free and off;
+        /// Transfer: hose attached (laid out or its end still carried), water at the intake, pump free and off;
         /// a laid-out hose also needs room at the destination. Started while carried, the pump waits for the hose to be laid.
+        /// Nozzle: a pump with the nozzle hose on its regular outlet, off and with water; the nozzle then opens the flow.
         /// </summary>
         public static bool CanTurnOn(in PumpMenuContext context)
         {
+            if (context.PumpOn || !context.HasWater)
+                return false;
+
+            if (context.RegularOutletBusy)
+                return context.IsPump;
+
             return context.OutletAttached
                 && (context.HoseState == TransferHoseState.Carried || context.HoseState == TransferHoseState.Placed)
-                && !context.PumpOn
-                && !context.RegularOutletBusy
-                && context.HasWater
                 && !(context.HoseState == TransferHoseState.Placed && context.DestinationFull);
         }
 
-        /// <summary>Only a pump the transfer hose runs; a nozzle-driven pump is controlled by the nozzle.</summary>
+        /// <summary>A running pump with the transfer hose or the nozzle hose; a hydrant's valve stays with the nozzle.</summary>
         public static bool CanTurnOff(in PumpMenuContext context)
         {
-            return context.OutletAttached && context.PumpOn && !context.RegularOutletBusy;
+            if (!context.PumpOn)
+                return false;
+
+            return context.RegularOutletBusy ? context.IsPump : context.OutletAttached;
         }
 
         /// <summary>A hose in the hands, a free shared outlet (no transfer hose, no nozzle hose), and no other hose end already in the hands.</summary>

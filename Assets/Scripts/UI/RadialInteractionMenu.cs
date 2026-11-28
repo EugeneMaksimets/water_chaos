@@ -426,7 +426,7 @@ namespace WaterChaos.UI
                 {
                     _label = label;
                     _title = title;
-                    _text = $"{label} — {title}";
+                    _text = $"{label} - {title}";
                 }
 
                 return _text;

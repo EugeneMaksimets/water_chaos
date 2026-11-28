@@ -3,6 +3,7 @@ using UnityEngine.Serialization;
 using WaterChaos.Hose;
 using WaterChaos.Items;
 using WaterChaos.Player;
+using WaterChaos.Pump;
 using WaterChaos.Water;
 
 namespace WaterChaos.Tools
@@ -29,6 +30,9 @@ namespace WaterChaos.Tools
 
         private IWaterFlowReceiver _stream;
 
+        // Only a nozzle with its own stream has a valve; a splitter input passes the source on unchanged.
+        private NozzleValve _valve;
+
         private PlayerHoseConnector _connector;
         private PickableItem _item;
 
@@ -44,6 +48,9 @@ namespace WaterChaos.Tools
             _stream = _receiver as IWaterFlowReceiver;
             if (_stream == null)
                 Debug.LogError($"{name}: NozzleController needs a Receiver that implements IWaterFlowReceiver.", this);
+
+            if (_receiver is WaterStream)
+                _valve = new NozzleValve();
         }
 
         private void OnDestroy()
@@ -66,7 +73,7 @@ namespace WaterChaos.Tools
 
             WaterConnectionPoint kept = _keptConnection;
             SetKeptConnection(null);
-            _connector.AttachNozzle(_stream, _hose, kept, _displayName);
+            _connector.AttachNozzle(_stream, _hose, kept, _displayName, _valve);
         }
 
         public void Unequip()
@@ -99,6 +106,8 @@ namespace WaterChaos.Tools
         private void OnKeptConnectionLost(WaterConnectionPoint point)
         {
             SetKeptConnection(null);
+            if (_valve != null)
+                _valve.Disconnect();
             if (_stream != null)
                 _stream.SetSource(null);
             if (_hose != null)

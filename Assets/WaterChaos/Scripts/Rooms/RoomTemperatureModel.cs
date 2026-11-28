@@ -71,16 +71,27 @@ namespace WaterChaos.Rooms
         /// <summary>Most fires that may burn in the room at once; 0 = no limit.</summary>
         public int MaxFires { get; private set; }
 
+        /// <summary>Below this temperature (°C) fires in the room neither spread nor start; negative infinity = no limit.</summary>
+        public float MinSpreadTemperature { get; private set; } = float.NegativeInfinity;
+
         /// <summary>
-        /// Fires may spread and re-ignite unless the room is protected by all its coolers
-        /// or already burns with <see cref="MaxFires"/> fires.
+        /// Fires may spread and re-ignite unless the room is protected by all its coolers,
+        /// is colder than <see cref="MinSpreadTemperature"/>, or already burns with <see cref="MaxFires"/> fires.
         /// </summary>
-        public bool AllowsFireSpread => !IsProtected && (MaxFires == 0 || ActiveFires < MaxFires);
+        public bool AllowsFireSpread => !IsProtected
+            && Temperature >= MinSpreadTemperature
+            && (MaxFires == 0 || ActiveFires < MaxFires);
 
         /// <summary>Limits how many fires may burn at once; 0 or less = no limit.</summary>
         public void SetMaxFires(int maxFires)
         {
             MaxFires = Math.Max(0, maxFires);
+        }
+
+        /// <summary>Sets the lowest temperature (°C) at which fires may spread; NaN = no limit.</summary>
+        public void SetMinSpreadTemperature(float temperature)
+        {
+            MinSpreadTemperature = float.IsNaN(temperature) ? float.NegativeInfinity : temperature;
         }
 
         /// <summary>Highest temperature (°C) the room can ever reach; positive infinity = no cap.</summary>

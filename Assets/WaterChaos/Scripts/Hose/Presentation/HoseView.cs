@@ -72,7 +72,16 @@ namespace WaterChaos.Hose
         [Tooltip("Time for the water effect to fade in or out, in seconds (s).")]
         [SerializeField, Min(0.01f)] private float _fadeTime = 0.4f;
 
+        [Header("Retract")]
+        [Tooltip("Speed the hose end reaches while being pulled back into its connection point after disconnecting, in meters per second (m/s).")]
+        [SerializeField, Min(0.1f)] private float _retractSpeed = 15f;
+
         private readonly HoseGroundDrape _drape = new HoseGroundDrape();
+        private readonly HoseRetract _retract = new HoseRetract();
+
+        // Line the hose was drawn along last frame while connected; the retraction starts from it.
+        private Vector3[] _shownPoints;
+        private int _shownCount;
         private HoseTubeMesh _tube;
         private MeshRenderer _renderer;
         private MaterialPropertyBlock _block;
@@ -113,8 +122,32 @@ namespace WaterChaos.Hose
 
         private void LateUpdate()
         {
+            float radius = _width * 0.5f;
+            Matrix4x4 worldToLocal = _renderer.transform.worldToLocalMatrix;
             HoseModel model = _hose.Model;
-            bool visible = _hose.IsConnected && model != null;
+            int count;
+
+            if (_hose.IsConnected && model != null)
+            {
+                _retract.Stop();
+                BuildConnected(model, radius);
+                count = _shownCount;
+                _tube.Build(_shownPoints, count, radius, _sides, worldToLocal);
+            }
+            else
+            {
+                // First frame after disconnecting: the hose goes in along the line it was just drawn on.
+                if (_shownCount >= 2)
+                {
+                    _retract.Begin(_shownPoints, _shownCount, _retractSpeed);
+                    _shownCount = 0;
+                }
+
+                count = _retract.Step(Time.deltaTime);
+                _tube.Build(_retract.Points, count, radius, _sides, worldToLocal);
+            }
+
+            bool visible = count >= 2;
             if (_renderer.enabled != visible)
                 _renderer.enabled = visible;
 
@@ -124,19 +157,20 @@ namespace WaterChaos.Hose
                 return;
             }
 
-            float radius = _width * 0.5f;
+            UpdateWater(Time.deltaTime);
+        }
+
+        /// <summary>Builds this frame's line of a connected hose into <see cref="_shownPoints"/>.</summary>
+        private void BuildConnected(HoseModel model, float radius)
+        {
             if (_shape == HoseShapeMode.Physics && _rope.IsLaid)
             {
-                int count = _rope.BuildPoints(_hose.StartPosition, _hose.EndPosition, out Vector3[] points);
-                _tube.Build(points, count, radius, _sides, _renderer.transform.worldToLocalMatrix);
-            }
-            else
-            {
-                int count = _drape.Build(model, _hose.StartPosition, _hose.EndPosition, _groundMask, _pointSpacing, _maxSag, radius, _cornerRadius, _bendCurvature);
-                _tube.Build(_drape.Points, count, radius, _sides, _renderer.transform.worldToLocalMatrix);
+                _shownCount = _rope.BuildPoints(_hose.StartPosition, _hose.EndPosition, out _shownPoints);
+                return;
             }
 
-            UpdateWater(Time.deltaTime);
+            _shownCount = _drape.Build(model, _hose.StartPosition, _hose.EndPosition, _groundMask, _pointSpacing, _maxSag, radius, _cornerRadius, _bendCurvature);
+            _shownPoints = _drape.Points;
         }
 
         private void UpdateWater(float deltaTime)

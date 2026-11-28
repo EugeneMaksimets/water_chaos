@@ -30,7 +30,13 @@ namespace WaterChaos.Player
         private PumpDeployment _deployment;
 
         /// <summary>A source is connected and the player has toggled it, but never changed the pressure.</summary>
-        public bool ShowPressureHint => _hints.ShowPressureHint && GetConnectedControl() != null && !PumpNeedsWater;
+        public bool ShowPressureHint => _hints.ShowPressureHint && GetConnectedControl() != null && !PumpNeedsWater && !WaitsForPump;
+
+        /// <summary>
+        /// The nozzle is on a pump that is not switched on yet: it is started from the pump menu,
+        /// so the mouse controls (valve, pressure, taking the hose off) are not offered meanwhile.
+        /// </summary>
+        public bool WaitsForPump => GetConnectedControl() is NozzleValve valve && !valve.IsSourceOn;
 
         /// <summary>The connected source is a pump whose intake is not properly in water.</summary>
         public bool PumpNeedsWater
@@ -59,7 +65,7 @@ namespace WaterChaos.Player
 
         public void CollectActions(PlayerInteraction player, List<InteractionAction> actions)
         {
-            if (GetConnectedControl() != null)
+            if (GetConnectedControl() != null && !WaitsForPump)
                 actions.Add(new InteractionAction(ToggleText, null, _toggle, _hints.ShowToggleHint && !PumpNeedsWater,
                     InteractionButton.Primary, false));
         }
@@ -100,7 +106,7 @@ namespace WaterChaos.Player
 
         private IWaterSourceControl GetConnectedControl()
         {
-            return _hose.Connected != null ? _hose.Connected.Control : null;
+            return _hose.SourceControl;
         }
     }
 }
