@@ -26,6 +26,8 @@ namespace WaterChaos.Water
         private static readonly RaycastHit[] s_hitBuffer = new RaycastHit[MaxHitsPerCast];
         // Max trigger colliders collected around one arc point.
         private const int MaxInfluencesPerPoint = 8;
+        // Points of the falling tail drawn after the arc when it meets nothing.
+        private const int FallPointCount = 12;
         private static readonly Collider[] s_overlapBuffer = new Collider[MaxInfluencesPerPoint];
 
         [Header("Setup")]
@@ -51,6 +53,13 @@ namespace WaterChaos.Water
         [Tooltip("How far the arc continues past its range, as a multiple of range (1 = ends in the air).")]
         [SerializeField, Min(1f)]
         private float _fallExtent = 2f;
+        [Tooltip("Speed the water keeps past the end of the arc, in meters per second (m/s): " +
+                 "aimed up it rises only a little (speed² / 2g) before falling down.")]
+        [SerializeField, Min(0f)]
+        private float _fallSpeed = 4f;
+        [Tooltip("When the arc meets nothing, the water keeps falling at most this far below its end, in meters (m).")]
+        [SerializeField, Min(0f)]
+        private float _maxFall = 40f;
         [Tooltip("Stream thickness for hit detection, in meters (m).")]
         [SerializeField, Min(0f)] 
         private float _radius = 0.1f;
@@ -82,6 +91,7 @@ namespace WaterChaos.Water
         // The stream depends on the source contract rather than a specific pump implementation.
         private IWaterFlowSource _source;
         private Vector3[] _points;
+        private Vector3[] _arc;
         private float _maxLength;
 
         /// <summary>Arc points for visuals. Read only the first <see cref="VisiblePointCount"/>. Do not modify. </summary>
@@ -127,7 +137,8 @@ namespace WaterChaos.Water
 
         private void Awake()
         {
-            _points = new Vector3[_pointCount];
+            _arc = new Vector3[_pointCount];
+            _points = new Vector3[_pointCount + FallPointCount];
             // Inspector stores a Unity component, while simulation works through the interface.
             _source = _sourceBehaviour as IWaterFlowSource; // TODO: maybe change logic, dont like this solution
         }
@@ -212,7 +223,7 @@ namespace WaterChaos.Water
 
             // Build the straight (gravity-only) arc first, then bend it by influences it passes through.
             Vector3 gravityBend = Vector3.down * (range * _dropPerRange);
-            WaterArc.BuildPoints(_nozzle.position, _nozzle.forward, range, gravityBend, _points, _fallExtent);
+            BuildArc(range, gravityBend);
 
             if(stepInfluence)
             {
@@ -221,7 +232,7 @@ namespace WaterChaos.Water
             }
 
             if(_influenceBend != Vector3.zero)
-                WaterArc.BuildPoints(_nozzle.position, _nozzle.forward, range, gravityBend + _influenceBend, _points, _fallExtent);
+                BuildArc(range, gravityBend + _influenceBend);
             
             VisiblePointCount = _maxLength > 0f ? WaterArc.CutToLength(_points, _maxLength) : _points.Length;
 
@@ -242,6 +253,20 @@ namespace WaterChaos.Water
             HitCollider = hit.collider;
 
             return true;
+        }
+
+        /// <summary>
+        /// The arc, then a falling tail from its end along its last direction: aimed high, the water never stops
+        /// in the air but comes down to the first thing it meets (hits are searched along the tail too).
+        /// </summary>
+        private void BuildArc(float range, Vector3 bend)
+        {
+            WaterArc.BuildPoints(_nozzle.position, _nozzle.forward, range, bend, _arc, _fallExtent);
+            System.Array.Copy(_arc, _points, _arc.Length);
+
+            int last = _arc.Length - 1;
+            Vector3 direction = _arc[last] - _arc[last - 1];
+            WaterArc.AppendFall(_points, last, _arc[last], direction, _fallSpeed, -Physics.gravity.y, _maxFall);
         }
 
         /// <summary>

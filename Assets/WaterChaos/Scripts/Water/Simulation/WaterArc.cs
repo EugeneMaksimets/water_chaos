@@ -67,6 +67,35 @@ namespace WaterChaos.Water
         }
 
         /// <summary>
+        /// Fills points[start..] with water falling on from <paramref name="from"/>: it leaves along
+        /// <paramref name="direction"/> at <paramref name="speed"/> and curves down under <paramref name="gravity"/>
+        /// until it is <paramref name="maxDrop"/> below its start (the last point). Points are evenly spaced in time.
+        /// Aimed up, the water rises only speed² / 2g before it turns down: a small arc, then a fall.
+        /// </summary>
+        /// <param name="speed">Speed the water leaves with, in meters per second (m/s).</param>
+        /// <param name="gravity">Downward acceleration, in meters per second squared (m/s²).</param>
+        /// <param name="maxDrop">How far below <paramref name="from"/> the fall ends, in meters (m).</param>
+        public static void AppendFall(Vector3[] points, int start, Vector3 from, Vector3 direction, float speed,
+            float gravity, float maxDrop)
+        {
+            if (points == null || start < 0 || start >= points.Length)
+                return;
+
+            Vector3 velocity = direction.normalized * speed;
+            gravity = Mathf.Max(0.01f, gravity);
+            // Time when y = from.y - maxDrop: vy·t - g·t²/2 = -maxDrop.
+            float duration = (velocity.y + Mathf.Sqrt(velocity.y * velocity.y + 2f * gravity * Mathf.Max(0f, maxDrop))) / gravity;
+            int last = points.Length - 1;
+            int steps = Mathf.Max(1, last - start);
+
+            for (int i = start; i <= last; i++)
+            {
+                float t = duration * (i - start) / steps;
+                points[i] = from + velocity * t + Vector3.down * (0.5f * gravity * t * t);
+            }
+        }
+
+        /// <summary>
         /// Shortens the arc to <paramref name="maxLength"/> meters (m) measured along it:
         /// the last kept point is moved onto that length. Returns how many points are kept (at least 2).
         /// </summary>

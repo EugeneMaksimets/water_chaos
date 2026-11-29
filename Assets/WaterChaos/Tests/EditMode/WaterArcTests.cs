@@ -155,5 +155,46 @@ namespace WaterChaos.Tests
                 Is.LessThan(Tolerance), 
                 $"Expected {expected}, got {actual}");
         }
+
+        [Test]
+        public void AppendFall_StartsAtGivenPointAndEndsMaxDropBelow()
+        {
+            Vector3[] points = new Vector3[10];
+            Vector3 start = new Vector3(1f, 5f, 2f);
+
+            WaterArc.AppendFall(points, 2, start, Vector3.forward, 4f, 9.81f, 30f);
+
+            Assert.That(Vector3.Distance(start, points[2]), Is.LessThan(1e-4f));
+            Assert.AreEqual(start.y - 30f, points[9].y, 1e-3f);
+        }
+
+        [Test]
+        public void AppendFall_AimedUp_RisesALittleThenFallsDown()
+        {
+            Vector3[] points = new Vector3[40];
+            Vector3 start = Vector3.zero;
+
+            WaterArc.AppendFall(points, 0, start, Vector3.up, 4f, 9.81f, 30f);
+
+            float highest = float.MinValue;
+            for (int i = 0; i < points.Length; i++)
+                highest = Mathf.Max(highest, points[i].y);
+
+            // v² / 2g = 16 / 19.62 ≈ 0.82 m: a small arc, not a second long stream.
+            Assert.That(highest, Is.GreaterThan(0.5f).And.LessThan(0.9f));
+            Assert.AreEqual(-30f, points[39].y, 1e-3f);
+        }
+
+        [Test]
+        public void AppendFall_KeepsMovingAlongTheHorizontalDirection()
+        {
+            Vector3[] points = new Vector3[10];
+
+            WaterArc.AppendFall(points, 0, Vector3.zero, new Vector3(1f, 1f, 0f), 4f, 9.81f, 10f);
+
+            Assert.Greater(points[9].x, points[5].x);
+            Assert.Greater(points[5].x, 0f);
+            Assert.AreEqual(0f, points[9].z, 1e-4f);
+        }
     }
 }
