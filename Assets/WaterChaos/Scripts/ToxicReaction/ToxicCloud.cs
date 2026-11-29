@@ -21,6 +21,8 @@ namespace WaterChaos.ToxicReaction
         [Tooltip("Cloud particles; the sphere shape radius follows the cloud.")]
         [SerializeField] private ParticleSystem _particles;
 
+        private static readonly List<ToxicCloud> s_active = new List<ToxicCloud>();
+
         private readonly HashSet<FireExtinguishHandler> _touched = new HashSet<FireExtinguishHandler>();
         private ToxicCloudModel _model;
         private ToxicReactionSettings _settings;
@@ -49,10 +51,23 @@ namespace WaterChaos.ToxicReaction
             }
 
             ToxicHazards.Register(this);
+            s_active.Add(this);
             _registered = true;
         }
 
         public bool Contains(Vector3 position) => _model != null && _model.Contains(position, Age);
+
+        /// <summary>The first toxic cloud that holds <paramref name="point"/> right now, or null.</summary>
+        public static ToxicCloud FindContaining(Vector3 point)
+        {
+            for (int i = 0; i < s_active.Count; i++)
+            {
+                if (s_active[i].Contains(point))
+                    return s_active[i];
+            }
+
+            return null;
+        }
 
         private void OnDisable()
         {
@@ -118,6 +133,7 @@ namespace WaterChaos.ToxicReaction
 
             _registered = false;
             ToxicHazards.Unregister(this);
+            s_active.Remove(this);
         }
     }
 }

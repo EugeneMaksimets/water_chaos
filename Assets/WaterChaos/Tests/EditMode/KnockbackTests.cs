@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEngine;
 using WaterChaos.Interaction;
 
 namespace WaterChaos.Tests
@@ -51,6 +52,24 @@ namespace WaterChaos.Tests
             Assert.AreEqual(1.5f, Knockback.Travelled(1.5f, 1f), Tolerance);
             // Decelerating: the first half covers more than half the distance.
             Assert.Greater(Knockback.Travelled(1.5f, 0.5f), 0.75f);
+        }
+
+        [Test]
+        public void AwayFrom_PointsFromCenterToPosition_Flat()
+        {
+            Vector3 away = Knockback.AwayFrom(new Vector3(0f, 2f, 0f), new Vector3(3f, 1f, 4f));
+
+            Assert.AreEqual(0.6f, away.x, Tolerance);
+            Assert.AreEqual(0f, away.y, Tolerance);
+            Assert.AreEqual(0.8f, away.z, Tolerance);
+        }
+
+        [Test]
+        public void AwayFrom_RightAboveCenter_IsZero()
+        {
+            Vector3 away = Knockback.AwayFrom(Vector3.zero, new Vector3(0f, 1f, 0f));
+
+            Assert.AreEqual(0f, away.sqrMagnitude, Tolerance);
         }
     }
 }

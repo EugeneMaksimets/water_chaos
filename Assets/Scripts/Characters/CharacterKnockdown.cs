@@ -162,7 +162,7 @@ namespace WaterChaos.Characters
             _lastPushTime = Time.time;
             _pushForce = Mathf.Max(_pushForce, impact.Force);
             if (!IsDown && _pushed >= _pushTime)
-                KnockDown(impact.Direction, _pushForce);
+                KnockDown(impact.Direction, Knockback.Distance(_pushForce, _minForce, _fullForce, _minKnockback, _maxKnockback));
         }
 
         /// <summary>Slips (e.g. on ice): falls at once, toward <paramref name="direction"/>, and gets up as after a push.</summary>
@@ -173,6 +173,20 @@ namespace WaterChaos.Characters
 
             _lastPushTime = Time.time;
             KnockDown(direction, 0f);
+        }
+
+        /// <summary>
+        /// Thrown back (e.g. by toxic gas): falls at once and slides <paramref name="distance"/> (m) along
+        /// <paramref name="direction"/>, never through walls, then gets up as after a push. False if it cannot fall now.
+        /// </summary>
+        public bool Throw(Vector3 direction, float distance)
+        {
+            if (IsDown || Time.time < _immuneUntil || (_bubble != null && _bubble.IsCarrying))
+                return false;
+
+            _lastPushTime = Time.time;
+            KnockDown(direction, distance);
+            return true;
         }
 
         private void Update()
@@ -198,8 +212,8 @@ namespace WaterChaos.Characters
                 GetUp();
         }
 
-        /// <param name="force">Force of the stream, in newtons (N); 0 = no push back (a slip).</param>
-        private void KnockDown(Vector3 direction, float force)
+        /// <param name="distance">How far it slides back, in meters (m); 0 = no push back (a slip).</param>
+        private void KnockDown(Vector3 direction, float distance)
         {
             IsDown = true;
             _gettingUp = false;
@@ -207,7 +221,7 @@ namespace WaterChaos.Characters
             Sound.Play(SoundId.Knockdown, transform.position);
             Suspend(true);
             _sequence?.Kill();
-            StartKnockback(direction, force);
+            StartKnockback(direction, distance);
 
             if (_style == FallStyle.Camera)
                 FallCamera();
@@ -215,18 +229,16 @@ namespace WaterChaos.Characters
                 PlayFall();
         }
 
-        private void StartKnockback(Vector3 direction, float force)
+        private void StartKnockback(Vector3 direction, float distance)
         {
             Vector3 flat = Vector3.ProjectOnPlane(direction, Vector3.up);
             _knockbackDirection = flat.sqrMagnitude > 0.0001f ? flat.normalized : -transform.forward;
-            _knockbackDistance = force > 0f
-                ? Knockback.Distance(force, _minForce, _fullForce, _minKnockback, _maxKnockback)
-                : 0f;
+            _knockbackDistance = distance;
             _knockbackTravelled = 0f;
             _knockbackElapsed = 0f;
 
-            // The fall animation is backwards: face the stream, so the body lands along the push.
-            if (_style == FallStyle.Animation && force > 0f)
+            // The fall animation is backwards: face the push, so the body lands along it.
+            if (_style == FallStyle.Animation && distance > 0f)
                 transform.DORotateQuaternion(Quaternion.LookRotation(-_knockbackDirection), 0.15f).SetLink(gameObject);
         }
 

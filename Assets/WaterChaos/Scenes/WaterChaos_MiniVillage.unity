@@ -11120,6 +11120,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6411501712302997822, guid: 9fabf1392b7a94d76ac1fb69d51352c5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 201529134}
+    - targetCorrespondingSourceObject: {fileID: 6411501712302997822, guid: 9fabf1392b7a94d76ac1fb69d51352c5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1929583700}
     - targetCorrespondingSourceObject: {fileID: 16568282585079736, guid: 9fabf1392b7a94d76ac1fb69d51352c5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 41155372}
@@ -11143,11 +11146,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: WaterChaos.Runtime::WaterChaos.Mission.MissionMarker
   _anchor: {fileID: 0}
   _height: 2.3
---- !u!4 &201529124 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 824453879758701826, guid: 9fabf1392b7a94d76ac1fb69d51352c5, type: 3}
-  m_PrefabInstance: {fileID: 201529121}
-  m_PrefabAsset: {fileID: 0}
 --- !u!95 &201529125 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 6742206108871958392, guid: 9fabf1392b7a94d76ac1fb69d51352c5, type: 3}
@@ -11197,7 +11195,10 @@ MonoBehaviour:
   _recoverDelay: 1.5
   _maxLieTime: 1
   _immunityTime: 1.5
-  _model: {fileID: 201529124}
+  _minKnockback: 0.2
+  _maxKnockback: 1.5
+  _fullForce: 200
+  _knockbackTime: 0.45
   _animator: {fileID: 201529125}
   _camera: {fileID: 0}
   _cameraDrop: 1.2
@@ -34616,6 +34617,7 @@ GameObject:
   - component: {fileID: 664670677}
   - component: {fileID: 664670676}
   - component: {fileID: 1992363555}
+  - component: {fileID: 1992363556}
   m_Layer: 0
   m_Name: "Freeze Hint \xB7 Teammates House"
   m_TagString: Untagged
@@ -62492,6 +62494,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8235520997835871854, guid: 962a0ab515b764c06a20005cdbf89404, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1276023546}
+    - targetCorrespondingSourceObject: {fileID: 8235520997835871854, guid: 962a0ab515b764c06a20005cdbf89404, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1601051018}
   m_SourcePrefab: {fileID: 100100000, guid: 962a0ab515b764c06a20005cdbf89404, type: 3}
 --- !u!4 &1276023541 stripped
 Transform:
@@ -62547,7 +62552,10 @@ MonoBehaviour:
   _recoverDelay: 1.5
   _maxLieTime: 1
   _immunityTime: 1.5
-  _model: {fileID: 1276023543}
+  _minKnockback: 0.2
+  _maxKnockback: 1.5
+  _fullForce: 200
+  _knockbackTime: 0.45
   _animator: {fileID: 1276023542}
   _camera: {fileID: 0}
   _cameraDrop: 1.2
@@ -72548,6 +72556,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8235520997835871854, guid: 962a0ab515b764c06a20005cdbf89404, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2051583401}
+    - targetCorrespondingSourceObject: {fileID: 8235520997835871854, guid: 962a0ab515b764c06a20005cdbf89404, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2051583403}
   m_SourcePrefab: {fileID: 100100000, guid: 962a0ab515b764c06a20005cdbf89404, type: 3}
 --- !u!4 &1562687004 stripped
 Transform:
@@ -73642,6 +73653,21 @@ MonoBehaviour:
   _knockdown: {fileID: 0}
   _turnSpeed: 240
   _exposure: {fileID: 0}
+--- !u!114 &1601051018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 920770895}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9846bcfc4369e45409eb84071b0d2cf9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaterChaos.Characters.ToxicGasKnockback
+  _distance: 2
+  _grace: 3
+  _checkInterval: 0.1
 --- !u!1001 &1602732367
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -74603,6 +74629,7 @@ GameObject:
   - component: {fileID: 1633715750}
   - component: {fileID: 1633715749}
   - component: {fileID: 1633715751}
+  - component: {fileID: 1633715752}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -75249,7 +75276,10 @@ MonoBehaviour:
   _recoverDelay: 1.5
   _maxLieTime: 1
   _immunityTime: 1.5
-  _model: {fileID: 0}
+  _minKnockback: 0.2
+  _maxKnockback: 1.5
+  _fullForce: 200
+  _knockbackTime: 0.45
   _animator: {fileID: 0}
   _camera: {fileID: 330585546}
   _cameraDrop: 1.2
@@ -75349,6 +75379,21 @@ MonoBehaviour:
   _camera: {fileID: 330585546}
   _hoseConnector: {fileID: 1633715726}
   _speed: 3
+--- !u!114 &1633715752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1633715716}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9846bcfc4369e45409eb84071b0d2cf9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaterChaos.Characters.ToxicGasKnockback
+  _distance: 2
+  _grace: 3
+  _checkInterval: 0.1
 --- !u!1001 &1636266194
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -85198,6 +85243,21 @@ MonoBehaviour:
   _knockdown: {fileID: 0}
   _turnSpeed: 240
   _exposure: {fileID: 0}
+--- !u!114 &1929583700
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 201529122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9846bcfc4369e45409eb84071b0d2cf9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaterChaos.Characters.ToxicGasKnockback
+  _distance: 2
+  _grace: 3
+  _checkInterval: 0.1
 --- !u!1001 &1932633974
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -87950,6 +88010,22 @@ MonoBehaviour:
   _runner: {fileID: 1878279072}
   _speaker: "\u041F\u0456\u0434\u043A\u0430\u0437\u043A\u0430"
   _text: "\u0422\u043E\u043A\u0441\u0438\u0447\u043D\u0430 \u0432\u043E\u0434\u0430 \u043F\u0430\u0440\u0430\u043B\u0456\u0437\u0443\u0454! \u0422\u043E\u0439, \u0443 \u043A\u043E\u0433\u043E \u0432\u043B\u0443\u0447\u0438\u043B\u0438, \u043D\u0430 5 \u0441\u0435\u043A\u0443\u043D\u0434 \u0432\u0442\u0440\u0430\u0447\u0430\u0454 \u043A\u0435\u0440\u0443\u0432\u0430\u043D\u043D\u044F, \u043D\u0430\u0434 \u043D\u0438\u043C \u0437\u0434\u0456\u0439\u043C\u0430\u0454\u0442\u044C\u0441\u044F \u0437\u0435\u043B\u0435\u043D\u0430 \u0445\u043C\u0430\u0440\u043A\u0430, \u0430 \u0441\u0430\u043C \u0432\u0456\u043D \u0440\u043E\u0437\u0432\u0435\u0440\u0442\u0430\u0454\u0442\u044C\u0441\u044F \u0439 \u0446\u0456\u043B\u0438\u0442\u044C\u0441\u044F \u0432 \u0442\u043E\u0433\u043E, \u0445\u0442\u043E \u0432 \u043D\u044C\u043E\u0433\u043E \u0441\u0442\u0440\u0456\u043B\u044F\u0432. \u041D\u0435 \u043F\u043E\u043B\u0438\u0432\u0430\u0439 \u043D\u0430\u043F\u0430\u0440\u043D\u0438\u043A\u0456\u0432 \u0442\u043E\u043A\u0441\u0438\u043D\u043E\u043C - \u0456 \u043D\u0435 \u0441\u0442\u0456\u0439 \u043F\u0456\u0434 \u0457\u0445\u043D\u0456\u043C \u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0435\u043C!"
+--- !u!114 &1992363556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 664670675}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b52b9d06c75b646da81077f18bd6c182, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaterChaos.Mission.ToxicGasHint
+  _runner: {fileID: 1878279072}
+  _player: {fileID: 1633715752}
+  _speaker: "\u041F\u0456\u0434\u043A\u0430\u0437\u043A\u0430"
+  _text: "\u0417\u0435\u043B\u0435\u043D\u0438\u0439 \u0433\u0430\u0437 \u0432\u0456\u0434 \u043F\u043E\u0436\u0435\u0436\u0456 \u0437 \u0442\u043E\u043A\u0441\u0438\u043D\u043E\u043C \u0437\u0431\u0438\u0432\u0430\u0454 \u0437 \u043D\u0456\u0433! \u0411\u0435\u0437 \u043F\u0440\u043E\u0442\u0438\u0433\u0430\u0437\u0443 \u0432\u0456\u043D \u0432\u0456\u0434\u043A\u0438\u0434\u0430\u0454 \u043D\u0430 2 \u043C\u0435\u0442\u0440\u0438 \u043D\u0430\u0437\u0430\u0434 \u0456 \u043D\u0430 \u043C\u0438\u0442\u044C \u043F\u043E\u0437\u0431\u0430\u0432\u043B\u044F\u0454 \u043A\u0435\u0440\u0443\u0432\u0430\u043D\u043D\u044F. \u041E\u0434\u044F\u0433\u043D\u0438 \u043F\u0440\u043E\u0442\u0438\u0433\u0430\u0437 \u0430\u0431\u043E \u043E\u0431\u0445\u043E\u0434\u044C \u0437\u0435\u043B\u0435\u043D\u0443 \u0445\u043C\u0430\u0440\u0443 \u0441\u0442\u043E\u0440\u043E\u043D\u043E\u044E."
 --- !u!1001 &1993546773
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -90164,7 +90240,10 @@ MonoBehaviour:
   _recoverDelay: 1.5
   _maxLieTime: 1
   _immunityTime: 1.5
-  _model: {fileID: 1562687006}
+  _minKnockback: 0.2
+  _maxKnockback: 1.5
+  _fullForce: 200
+  _knockbackTime: 0.45
   _animator: {fileID: 1562687005}
   _camera: {fileID: 0}
   _cameraDrop: 1.2
@@ -90204,6 +90283,21 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 16
   _touchRadius: 0.3
+--- !u!114 &2051583403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2051583386}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9846bcfc4369e45409eb84071b0d2cf9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaterChaos.Characters.ToxicGasKnockback
+  _distance: 2
+  _grace: 3
+  _checkInterval: 0.1
 --- !u!1001 &2052509862
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -94034,6 +94128,8 @@ MonoBehaviour:
   _pointCount: 16
   _dropPerRange: 0.2
   _fallExtent: 2
+  _fallSpeed: 4
+  _maxFall: 40
   _radius: 0.1
   _snowBelowTemperature: 0
   _influenceMask:
@@ -116284,6 +116380,8 @@ MonoBehaviour:
   _pointCount: 16
   _dropPerRange: 0.2
   _fallExtent: 2
+  _fallSpeed: 4
+  _maxFall: 40
   _radius: 0.1
   _snowBelowTemperature: 0
   _influenceMask:
@@ -138923,6 +139021,8 @@ MonoBehaviour:
   _pointCount: 16
   _dropPerRange: 0.2
   _fallExtent: 2
+  _fallSpeed: 4
+  _maxFall: 40
   _radius: 0.1
   _snowBelowTemperature: 0
   _influenceMask:
