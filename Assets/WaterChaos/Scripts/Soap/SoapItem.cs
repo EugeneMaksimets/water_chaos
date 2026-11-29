@@ -1,4 +1,5 @@
 using UnityEngine;
+using WaterChaos.Common;
 using WaterChaos.Items;
 using WaterChaos.Water;
 
@@ -71,8 +72,7 @@ namespace WaterChaos.Soap
 
             if (_dissolveEffect != null)
             {
-                ParticleSystem effect = Instantiate(_dissolveEffect, transform.position, Quaternion.identity);
-                effect.Play(true);
+                PooledEffects.Play(_dissolveEffect, transform.position, Quaternion.identity);
             }
         }
     }

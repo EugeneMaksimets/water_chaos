@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using WaterChaos.Common;
 using WaterChaos.Interaction;
 using WaterChaos.Surfaces;
 
@@ -9,6 +10,7 @@ namespace WaterChaos.ToxicReaction
     /// A spreading toxic cloud from a fire's toxic reaction. Characters inside it are exposed
     /// (it is a <see cref="IToxicHazardArea"/>), and while it may continue the chain it sets off every other burning
     /// fire it reaches, once each. Its particles follow the cloud's radius and thin out at the end.
+    /// Comes from <see cref="PrefabPool"/> and goes back to it once faded (<see cref="Init"/> starts each life afresh).
     /// </summary>
     public sealed class ToxicCloud : MonoBehaviour, IToxicHazardArea
     {
@@ -34,18 +36,27 @@ namespace WaterChaos.ToxicReaction
         public ToxicCloudModel Model => _model;
         public float Age => Time.time - _bornAt;
 
+        private void Awake()
+        {
+            // Read once: every life changes the multiplier while the cloud spreads.
+            if (_particles != null)
+                _baseRate = _particles.emission.rateOverTimeMultiplier;
+        }
+
         /// <param name="source">The fire that made the cloud; it never sets itself off again.</param>
         public void Init(ToxicCloudModel model, ToxicReactionSettings settings, FireExtinguishHandler source)
         {
             _model = model;
             _settings = settings;
             _bornAt = Time.time;
+            _nextChainCheck = 0f;
+            _touched.Clear();
             if (source != null)
                 _touched.Add(source);
 
             if (_particles != null)
             {
-                _baseRate = _particles.emission.rateOverTimeMultiplier;
+                _particles.Clear(true);
                 ApplyRadius();
                 _particles.Play();
             }
@@ -85,7 +96,10 @@ namespace WaterChaos.ToxicReaction
                 if (_particles != null && _particles.isEmitting)
                     _particles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
                 if (Age > _model.Lifetime + FadeTime)
-                    Destroy(gameObject);
+                {
+                    _model = null;
+                    PrefabPool.Release(gameObject);
+                }
                 return;
             }
 

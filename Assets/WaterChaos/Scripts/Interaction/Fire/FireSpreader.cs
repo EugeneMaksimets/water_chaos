@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using WaterChaos.Common;
 
 namespace WaterChaos.Interaction
 {
@@ -10,7 +11,7 @@ namespace WaterChaos.Interaction
     /// Timing rules live in FireSpreadModel.
     /// </summary>
     [RequireComponent(typeof(FireExtinguishHandler))]
-    public sealed class FireSpreader : MonoBehaviour
+    public sealed class FireSpreader : MonoBehaviour, IPoolable
     {
         private const int MaxColliders = 64;
         // How far above and below the fire the ground is searched, in meters (m).
@@ -68,6 +69,17 @@ namespace WaterChaos.Interaction
                 return;
             }
 
+            CreateModel();
+        }
+
+        public void OnTakenFromPool()
+        {
+            if (_settings != null)
+                CreateModel();
+        }
+
+        private void CreateModel()
+        {
             // A random first wait, so fires placed in the scene do not all spread at the same moment.
             _model = new FireSpreadModel(_settings.SpreadInterval, _settings.MinIntensity, _settings.IgnitionChance,
                 _settings.IntervalJitter, Random.value);
@@ -183,10 +195,10 @@ namespace WaterChaos.Interaction
             return ActiveCount + s_reserved.Count >= settings.MaxActiveFires;
         }
 
-        /// <summary>A new fire from the settings' prefab, starting at the settings' spawn intensity.</summary>
+        /// <summary>A new fire from the settings' prefab (taken from <see cref="PrefabPool"/>), starting at the settings' spawn intensity.</summary>
         public static FireExtinguishHandler SpawnFire(Vector3 firePosition, FireSpreadSettings settings)
         {
-            FireExtinguishHandler fire = Instantiate(settings.FirePrefab, firePosition, Quaternion.identity);
+            FireExtinguishHandler fire = PrefabPool.Get(settings.FirePrefab, firePosition, Quaternion.identity);
             fire.SetIntensity(settings.SpawnIntensity);
             return fire;
         }

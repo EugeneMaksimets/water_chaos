@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using WaterChaos.Common;
 using WaterChaos.Environment;
 using WaterChaos.Interaction;
 using WaterChaos.Water;
@@ -290,7 +291,7 @@ namespace WaterChaos.Surfaces
             if (_puddlePrefab == null)
                 return;
 
-            PuddleView view = Instantiate(_puddlePrefab, puddle.Center + Vector3.up * _settings.SurfaceOffset,
+            PuddleView view = PrefabPool.Get(_puddlePrefab, puddle.Center + Vector3.up * _settings.SurfaceOffset,
                 Quaternion.identity, transform);
             view.Bind(puddle);
             _puddleViews[puddle] = view;
@@ -311,7 +312,7 @@ namespace WaterChaos.Surfaces
             if (_snowdriftPrefab == null)
                 return;
 
-            SnowdriftView view = Instantiate(_snowdriftPrefab, drift.Center + Vector3.up * _settings.SurfaceOffset,
+            SnowdriftView view = PrefabPool.Get(_snowdriftPrefab, drift.Center + Vector3.up * _settings.SurfaceOffset,
                 Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), transform);
             view.Bind(drift);
             _driftViews[drift] = view;
@@ -323,7 +324,7 @@ namespace WaterChaos.Surfaces
             {
                 _driftViews.Remove(drift);
                 if (view != null)
-                    Destroy(view.gameObject);
+                    view.Remove();
             }
         }
     }

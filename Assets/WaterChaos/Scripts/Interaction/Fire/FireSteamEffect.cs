@@ -1,4 +1,5 @@
 using UnityEngine;
+using WaterChaos.Common;
 using WaterChaos.Water;
 
 namespace WaterChaos.Interaction
@@ -9,7 +10,7 @@ namespace WaterChaos.Interaction
     /// Sits next to the fire's collider, like every impact receiver.
     /// </summary>
     [RequireComponent(typeof(FireExtinguishHandler))]
-    public sealed class FireSteamEffect : MonoBehaviour, IWaterImpactReceiver
+    public sealed class FireSteamEffect : MonoBehaviour, IWaterImpactReceiver, IPoolable
     {
         [Header("Look")]
         [Tooltip("Looping steam particles, instantiated once per fire.")]
@@ -34,6 +35,14 @@ namespace WaterChaos.Interaction
         {
             _fire = GetComponent<FireExtinguishHandler>();
             _lastBurning = Time.time;
+        }
+
+        public void OnTakenFromPool()
+        {
+            _lastBurning = Time.time;
+            _lastHit = float.NegativeInfinity;
+            if (_steam != null)
+                _steam.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
 
         public void ReceiveImpact(in WaterImpact impact)

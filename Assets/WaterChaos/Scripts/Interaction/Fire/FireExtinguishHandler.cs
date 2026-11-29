@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using WaterChaos.Common;
 using WaterChaos.Water;
 
 namespace WaterChaos.Interaction
@@ -9,8 +10,9 @@ namespace WaterChaos.Interaction
     /// Owns the fire's FireModel and puts it out with extinguishing liquids hitting this object,
     /// each as strong as its <see cref="LiquidTypeExtensions.ExtinguishingPower"/> (snow cools far less than water; toxic liquid does not cool at all, it reacts with the fire).
     /// Other liquids are ignored here; fuel is handled by <see cref="FireFuelHandler"/>.
+    /// A fire from <see cref="PrefabPool"/> goes back to it once it is out for good (<see cref="FireRecycleRules"/>).
     /// </summary>
-    public sealed class FireExtinguishHandler : MonoBehaviour, IWaterImpactReceiver
+    public sealed class FireExtinguishHandler : MonoBehaviour, IWaterImpactReceiver, IPoolable
     {
         [Header("Fire")]
         [Tooltip("Intensity removed by one liter of water (1/L).")]
@@ -33,12 +35,18 @@ namespace WaterChaos.Interaction
         [SerializeField, Min(0f)]
         private float _reigniteDelay = 5f;
 
+        [Tooltip("A spawned fire that is out for good goes back to the pool after this long, in seconds (s).")]
+        [SerializeField, Min(0f)]
+        private float _recycleDelay = 3f;
+
         // Every enabled fire, so a mission can count fires in an area without searching the scene.
         private static readonly List<FireExtinguishHandler> s_all = new List<FireExtinguishHandler>();
 
         private FireModel _model;
         private Collider[] _colliders;
         private bool _wasBurning;
+        private float _outSince;
+        private bool _pooled;
 
         /// <summary>Every enabled fire in the scene, burning or extinguished.</summary>
         public static IReadOnlyList<FireExtinguishHandler> All => s_all;
@@ -49,6 +57,9 @@ namespace WaterChaos.Interaction
         public float Intensity => _model.Intensity;
         public bool IsBurning => _model.IsBurning;
 
+        /// <summary>Something can still light this fire again once it is out (e.g. its flammable object): never recycled.</summary>
+        public bool KeepWhenOut { get; set; }
+
         /// <summary>Area (room) this fire belongs to; null outdoors. Set by the area itself.</summary>
         public IFireArea Area { get; private set; }
 
@@ -57,10 +68,30 @@ namespace WaterChaos.Interaction
 
         private void Awake()
         {
+            CreateModel();
+            _colliders = GetComponentsInChildren<Collider>();
+        }
+
+        private void Start()
+        {
+            // Fires placed in the scene are never pooled; only copies from the pool go back to it.
+            _pooled = PrefabPool.IsPooled(gameObject);
+        }
+
+        // A fire from the pool burns afresh at full strength, outside any room until a room picks it up.
+        public void OnTakenFromPool()
+        {
+            CreateModel();
+            KeepWhenOut = false;
+            Area = null;
+            SetCollidersEnabled(true);
+        }
+
+        private void CreateModel()
+        {
             // The delay only drives outdoor re-ignition (Tick below); a room re-lights its fires itself.
             _model = new FireModel(_coolingPerLiter, _extinguishThreshold, _reigniteOutdoors ? _reigniteDelay : 0f);
             _wasBurning = _model.IsBurning;
-            _colliders = GetComponentsInChildren<Collider>();
         }
 
         // Domain reload on entering Play Mode is off in this project: drop fires left from the last run.
@@ -88,6 +119,10 @@ namespace WaterChaos.Interaction
                 _model.Tick(Time.fixedDeltaTime);
                 NotifyIfChanged();
             }
+
+            if (_pooled && FireRecycleRules.CanRecycle(_model.IsBurning, Area != null, _reigniteOutdoors, KeepWhenOut,
+                    Time.time - _outSince, _recycleDelay))
+                PrefabPool.Release(gameObject);
         }
 
         // Called during FixedUpdate by WaterStream
@@ -148,6 +183,8 @@ namespace WaterChaos.Interaction
                 return;
 
             _wasBurning = burning;
+            if (!burning)
+                _outSince = Time.time;
             SetCollidersEnabled(burning);
             BurningChanged?.Invoke(this);
         }

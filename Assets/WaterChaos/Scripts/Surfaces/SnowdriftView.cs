@@ -1,4 +1,5 @@
 using UnityEngine;
+using WaterChaos.Common;
 
 namespace WaterChaos.Surfaces
 {
@@ -27,6 +28,10 @@ namespace WaterChaos.Surfaces
 
         public void Bind(SnowdriftModel model)
         {
+            Unbind();
+            if (_powder != null)
+                _powder.Clear(true);
+
             _model = model;
             _model.Changed += OnChanged;
             _shown = new Vector2(model.Radius * 0.5f, 0f);
@@ -35,8 +40,21 @@ namespace WaterChaos.Surfaces
 
         private void OnDestroy()
         {
+            Unbind();
+        }
+
+        /// <summary>The drift is gone: back to the pool for the next one.</summary>
+        public void Remove()
+        {
+            Unbind();
+            PrefabPool.Release(gameObject);
+        }
+
+        private void Unbind()
+        {
             if (_model != null)
                 _model.Changed -= OnChanged;
+            _model = null;
         }
 
         private void OnChanged(SnowdriftModel model)

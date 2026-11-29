@@ -1,4 +1,5 @@
 using UnityEngine;
+using WaterChaos.Common;
 using WaterChaos.Water;
 
 namespace WaterChaos.Surfaces
@@ -29,7 +30,7 @@ namespace WaterChaos.Surfaces
         [Tooltip("How fast the disc grows to the puddle's size, in meters per second (m/s).")]
         [SerializeField, Min(0.01f)] private float _growSpeed = 1.5f;
 
-        [Tooltip("When the puddle dries up it sinks into the ground over this time, in seconds (s), then is destroyed.")]
+        [Tooltip("When the puddle dries up it sinks into the ground over this time, in seconds (s), then goes back to the pool.")]
         [SerializeField, Min(0.1f)] private float _sinkTime = 2.5f;
 
         [Tooltip("How deep it sinks, in meters (m).")]
@@ -42,6 +43,11 @@ namespace WaterChaos.Surfaces
 
         public void Bind(PuddleModel model)
         {
+            Unbind();
+            _sinking = -1f;
+            if (_toxicBubbles != null)
+                _toxicBubbles.Clear(true);
+
             _model = model;
             _model.Changed += OnChanged;
             _shownRadius = model.Radius * 0.5f;
@@ -52,8 +58,14 @@ namespace WaterChaos.Surfaces
 
         private void OnDestroy()
         {
+            Unbind();
+        }
+
+        private void Unbind()
+        {
             if (_model != null)
                 _model.Changed -= OnChanged;
+            _model = null;
         }
 
         /// <summary>The puddle is gone from the game: it sinks into the ground and shrinks, then the object is destroyed.</summary>
@@ -78,7 +90,10 @@ namespace WaterChaos.Surfaces
                 if (_disc != null)
                     _disc.localScale = new Vector3(_shownRadius * 2f, 1f, _shownRadius * 2f) * (1f - t * 0.6f);
                 if (t >= 1f)
-                    Destroy(gameObject);
+                {
+                    Unbind();
+                    PrefabPool.Release(gameObject);
+                }
                 return;
             }
 

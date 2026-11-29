@@ -1,4 +1,5 @@
 using UnityEngine;
+using WaterChaos.Common;
 
 namespace WaterChaos.Soap
 {
@@ -83,9 +84,8 @@ namespace WaterChaos.Soap
         {
             if (_burstEffect != null)
             {
-                ParticleSystem burst = Instantiate(_burstEffect, Shell.position, Quaternion.identity);
+                ParticleSystem burst = PooledEffects.Play(_burstEffect, Shell.position, Quaternion.identity);
                 burst.transform.localScale = Vector3.one * Radius;
-                burst.Play(true);
             }
 
             PlaySound(_burstSound);

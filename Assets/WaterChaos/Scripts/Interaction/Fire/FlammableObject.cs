@@ -91,6 +91,8 @@ namespace WaterChaos.Interaction
                 yield break;
 
             _fire = FireSpreader.SpawnFire(firePosition, settings);
+            // This object can light its fire again (TryRekindle): the fire must stay, not go back to the pool.
+            _fire.KeepWhenOut = true;
 
             // A movable object carries its fire along.
             if (_body != null)

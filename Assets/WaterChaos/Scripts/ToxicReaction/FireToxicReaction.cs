@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using WaterChaos.Common;
 using WaterChaos.Interaction;
 using WaterChaos.Surfaces;
 using WaterChaos.Water;
@@ -14,7 +15,7 @@ namespace WaterChaos.ToxicReaction
     /// Gameplay only; <see cref="FireToxicReactionView"/> shows it. Sits next to the fire's collider, like every receiver.
     /// </summary>
     [RequireComponent(typeof(FireExtinguishHandler))]
-    public sealed class FireToxicReaction : MonoBehaviour, IWaterImpactReceiver
+    public sealed class FireToxicReaction : MonoBehaviour, IWaterImpactReceiver, IPoolable
     {
         [Header("Setup")]
         [SerializeField] private ToxicReactionSettings _settings;
@@ -43,6 +44,14 @@ namespace WaterChaos.ToxicReaction
             }
 
             _model = new ToxicReactionModel(_settings.Duration, _settings.Cooldown);
+        }
+
+        // A fire from the pool starts with no reaction and no cooldown.
+        public void OnTakenFromPool()
+        {
+            _wasReacting = false;
+            if (_settings != null)
+                _model = new ToxicReactionModel(_settings.Duration, _settings.Cooldown);
         }
 
         // Called during FixedUpdate by WaterStream.
@@ -93,14 +102,14 @@ namespace WaterChaos.ToxicReaction
                 return;
 
             Vector3 center = transform.position + Vector3.up * _settings.CloudHeight;
-            ToxicCloud cloud = Instantiate(_settings.CloudPrefab, center, Quaternion.identity);
+            ToxicCloud cloud = PrefabPool.Get(_settings.CloudPrefab, center, Quaternion.identity);
             cloud.Init(_settings.CreateCloud(center, generation), _settings, _fire);
         }
 
         private void SpawnBlast()
         {
             if (_settings.ChainBlastPrefab != null)
-                Instantiate(_settings.ChainBlastPrefab, transform.position + Vector3.up * 0.5f, Quaternion.identity);
+                PooledEffects.Play(_settings.ChainBlastPrefab, transform.position + Vector3.up * 0.5f, Quaternion.identity);
         }
 
         /// <summary>Boiling toxic liquid splashes out of the fire and lands as small puddles around it.</summary>
