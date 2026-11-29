@@ -13,6 +13,8 @@
       #loading-title { font-size: 28px; letter-spacing: 2px; }
       #progress { width: 320px; max-width: 70vw; height: 8px; background: #333; border-radius: 4px; overflow: hidden; }
       #progress-full { width: 0%; height: 100%; background: #e2452b; transition: width 0.2s; }
+      #click-to-start { display: none; font-size: 22px; opacity: 0.85; animation: blink 1.4s ease-in-out infinite; }
+      @keyframes blink { 50% { opacity: 0.35; } }
       #fullscreen-button { position: absolute; right: 12px; bottom: 12px; width: 40px; height: 40px; padding: 8px;
                            box-sizing: border-box; border: none; border-radius: 6px; background: rgba(0, 0, 0, 0.45);
                            cursor: pointer; display: none; }
@@ -27,6 +29,7 @@
       <div id="loading">
         <div id="loading-title">{{{ PRODUCT_NAME }}}</div>
         <div id="progress"><div id="progress-full"></div></div>
+        <div id="click-to-start">Натисніть, щоб почати</div>
       </div>
       <button id="fullscreen-button" title="Повний екран">
         <svg viewBox="0 0 24 24"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>
@@ -78,7 +81,15 @@
         createUnityInstance(canvas, config, function (progress) {
           document.querySelector("#progress-full").style.width = 100 * progress + "%";
         }).then(function (unityInstance) {
-          document.querySelector("#loading").style.display = "none";
+          // Browsers allow sound only after a click: the click here turns it on, so the menu music plays at once.
+          var loading = document.querySelector("#loading");
+          document.querySelector("#progress").style.display = "none";
+          document.querySelector("#click-to-start").style.display = "block";
+          loading.style.cursor = "pointer";
+          loading.addEventListener("mousedown", function () {
+            loading.style.display = "none";
+            canvas.focus();
+          }, { once: true });
           var button = document.querySelector("#fullscreen-button");
           button.style.display = "block";
           button.onclick = function () { unityInstance.SetFullscreen(1); };

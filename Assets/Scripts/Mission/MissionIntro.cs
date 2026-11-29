@@ -13,7 +13,7 @@ namespace WaterChaos.Mission
     /// Arrival cut-scene before the mission: a shot of the truck with flashing beacons,
     /// then a first-person "getting out of the cab", then control goes to the player and the mission starts.
     /// It drives the player camera directly while the player components are off and puts it back at the end.
-    /// Space or Esc skips it. The runner's "Start On Play" must be off, the intro starts the mission itself.
+    /// Space skips it (not Esc: in the browser Esc leaves fullscreen and frees the mouse). The runner's "Start On Play" must be off, the intro starts the mission itself.
     /// </summary>
     public sealed class MissionIntro : MonoBehaviour
     {
@@ -78,8 +78,9 @@ namespace WaterChaos.Mission
         {
             _siren?.Update(_sirenOn);
 
+            // No skipping while the pause menu (P) is open: the intro would hand control back during the pause.
             Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && (keyboard.spaceKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame))
+            if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame && Time.timeScale > 0f)
                 _skip = true;
         }
 
@@ -249,7 +250,12 @@ namespace WaterChaos.Mission
             _fade.rectTransform.anchorMin = Vector2.zero;
             _fade.rectTransform.anchorMax = Vector2.one;
 
-            _skipHint = HudWidgets.CreateText("Skip Hint", root, new Vector2(760f, -490f), new Vector2(360f, 40f), 24, TextAnchor.MiddleRight);
+            // Pinned to the bottom right corner, so it stays on screen at any aspect ratio;
+            // left of the browser's fullscreen button.
+            _skipHint = HudWidgets.CreateText("Skip Hint", root, Vector2.zero, new Vector2(360f, 40f), 24, TextAnchor.MiddleRight);
+            RectTransform hintRect = _skipHint.rectTransform;
+            hintRect.anchorMin = hintRect.anchorMax = hintRect.pivot = new Vector2(1f, 0f);
+            hintRect.anchoredPosition = new Vector2(-100f, 40f);
             _skipHint.text = "Пробіл - пропустити";
             _skipHint.color = new Color(1f, 1f, 1f, 0.7f);
         }

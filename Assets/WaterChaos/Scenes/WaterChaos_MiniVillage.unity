@@ -8,8 +8,8 @@ OcclusionCullingSettings:
     smallestOccluder: 5
     smallestHole: 0.25
     backfaceThreshold: 100
-  m_SceneGUID: 00000000000000000000000000000000
-  m_OcclusionCullingData: {fileID: 0}
+  m_SceneGUID: c897302f1ca854c85996b0fabd1bd0a5
+  m_OcclusionCullingData: {fileID: 36300000, guid: 7b3e4c45e4c5d4010bd9a0e47f65b06c, type: 2}
 --- !u!104 &2
 RenderSettings:
   m_ObjectHideFlags: 0
@@ -3544,7 +3544,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8916132763222254561, guid: 8b072329ea3c446a0af512745bcccbc6, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.73
+      value: 0.256
       objectReference: {fileID: 0}
     - target: {fileID: 8916132763222254561, guid: 8b072329ea3c446a0af512745bcccbc6, type: 3}
       propertyPath: m_LocalPosition.z
@@ -18429,7 +18429,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 1000
+  far clip plane: 300
   field of view: 60
   orthographic: 0
   orthographic size: 5
@@ -59283,19 +59283,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5692436391913184642, guid: c92c78e178227442f913382495d79a9b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -25.7
+      value: -25.735
       objectReference: {fileID: 0}
     - target: {fileID: 5692436391913184642, guid: c92c78e178227442f913382495d79a9b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.16000004
+      value: 0.16000009
       objectReference: {fileID: 0}
     - target: {fileID: 5692436391913184642, guid: c92c78e178227442f913382495d79a9b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 19.25
+      value: 19.321
       objectReference: {fileID: 0}
     - target: {fileID: 5692436391913184642, guid: c92c78e178227442f913382495d79a9b, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.70312595
+      value: 0.019424807
       objectReference: {fileID: 0}
     - target: {fileID: 5692436391913184642, guid: c92c78e178227442f913382495d79a9b, type: 3}
       propertyPath: m_LocalRotation.x
@@ -59303,7 +59303,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5692436391913184642, guid: c92c78e178227442f913382495d79a9b, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.71106535
+      value: 0.99981135
       objectReference: {fileID: 0}
     - target: {fileID: 5692436391913184642, guid: c92c78e178227442f913382495d79a9b, type: 3}
       propertyPath: m_LocalRotation.z
@@ -59315,7 +59315,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5692436391913184642, guid: c92c78e178227442f913382495d79a9b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 269.357
+      value: 177.774
       objectReference: {fileID: 0}
     - target: {fileID: 5692436391913184642, guid: c92c78e178227442f913382495d79a9b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -69644,7 +69644,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaterChaos.Characters.ToxicStun
   _duration: 5
-  _immunity: 3
+  _immunity: 5
   _suspend:
   - {fileID: 1633715717}
   - {fileID: 1633715723}
@@ -69652,6 +69652,7 @@ MonoBehaviour:
   - {fileID: 1633715739}
   _look: {fileID: 0}
   _aim: {fileID: 0}
+  _knockdown: {fileID: 0}
   _turnSpeed: 240
   _exposure: {fileID: 0}
 --- !u!1001 &1488693753
@@ -73634,10 +73635,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaterChaos.Characters.ToxicStun
   _duration: 5
-  _immunity: 3
+  _immunity: 5
   _suspend: []
   _look: {fileID: 0}
   _aim: {fileID: 4420818194403060824}
+  _knockdown: {fileID: 0}
   _turnSpeed: 240
   _exposure: {fileID: 0}
 --- !u!1001 &1602732367
@@ -74762,7 +74764,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 577b4fa9401994076a5b41e255de72d3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaterChaos.Player.PlayerLook
-  _sensitivity: 0.15
   _maxLookAngle: 85
   _cameraTransform: {fileID: 330585546}
 --- !u!114 &1633715725
@@ -76843,7 +76844,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5426078294807801768, guid: 424757e4a06dd4d7cbc0a437ed948ddb, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -12.820422
+      value: -13.97
       objectReference: {fileID: 0}
     - target: {fileID: 5426078294807801768, guid: 424757e4a06dd4d7cbc0a437ed948ddb, type: 3}
       propertyPath: m_LocalPosition.y
@@ -76851,7 +76852,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5426078294807801768, guid: 424757e4a06dd4d7cbc0a437ed948ddb, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.4
+      value: -5.53
       objectReference: {fileID: 0}
     - target: {fileID: 5426078294807801768, guid: 424757e4a06dd4d7cbc0a437ed948ddb, type: 3}
       propertyPath: m_LocalRotation.w
@@ -84695,10 +84696,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaterChaos.Characters.ToxicStun
   _duration: 5
-  _immunity: 3
+  _immunity: 5
   _suspend: []
   _look: {fileID: 0}
   _aim: {fileID: 5544034294389444731}
+  _knockdown: {fileID: 0}
   _turnSpeed: 240
   _exposure: {fileID: 0}
 --- !u!1001 &1920660514
@@ -85189,10 +85191,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaterChaos.Characters.ToxicStun
   _duration: 5
-  _immunity: 3
+  _immunity: 5
   _suspend: []
   _look: {fileID: 0}
   _aim: {fileID: 659260238381340777}
+  _knockdown: {fileID: 0}
   _turnSpeed: 240
   _exposure: {fileID: 0}
 --- !u!1001 &1932633974
@@ -101822,6 +101825,7 @@ MonoBehaviour:
   _intensity: 1
   _fullPressure: 200000
   _fadeTime: 0.4
+  _retractSpeed: 15
 --- !u!1 &2288702925611868137
 GameObject:
   m_ObjectHideFlags: 0
@@ -101909,6 +101913,7 @@ MonoBehaviour:
   _intensity: 1
   _fullPressure: 200000
   _fadeTime: 0.4
+  _retractSpeed: 15
 --- !u!33 &2399753657684910413
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -128798,6 +128803,7 @@ MonoBehaviour:
   _intensity: 1
   _fullPressure: 200000
   _fadeTime: 0.4
+  _retractSpeed: 15
 --- !u!114 &6512569286431764275
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -136702,6 +136708,7 @@ MonoBehaviour:
   _intensity: 1
   _fullPressure: 200000
   _fadeTime: 0.4
+  _retractSpeed: 15
 --- !u!198 &8991448270498408306
 ParticleSystem:
   m_ObjectHideFlags: 0

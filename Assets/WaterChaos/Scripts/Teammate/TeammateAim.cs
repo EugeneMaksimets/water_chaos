@@ -57,6 +57,8 @@ namespace WaterChaos.Teammate
         private float _switchAt;
         private float _raise;
         private Transform _forced;
+        // The forced target's body (the player's CharacterController): aimed at its middle, not at the nozzle that hit.
+        private Collider _forcedBody;
         private float _forcedUntil;
 
         /// <summary>The fire aimed at now; null when none is in range.</summary>
@@ -69,6 +71,7 @@ namespace WaterChaos.Teammate
         public void ForceTarget(Transform target, float seconds)
         {
             _forced = target;
+            _forcedBody = target != null ? target.GetComponentInParent<CharacterController>() : null;
             _forcedUntil = Time.time + Mathf.Max(0f, seconds);
             _raise = 0f;
         }
@@ -78,7 +81,7 @@ namespace WaterChaos.Teammate
         {
             if (IsForced)
             {
-                position = _forced.position;
+                position = _forcedBody != null ? _forcedBody.bounds.center : _forced.position;
                 return true;
             }
 
@@ -183,6 +186,10 @@ namespace WaterChaos.Teammate
         /// <summary>Raises the aim while the stream falls short of the fire, lowers it while it lands high above.</summary>
         private void CorrectHeight(WaterStream stream, Transform spout, Vector3 fire)
         {
+            // The stream already lands on the forced target: keep the aim where it is.
+            if (IsForced && stream.HasHit && stream.HitCollider != null && stream.HitCollider.transform.IsChildOf(ForcedRoot))
+                return;
+
             float step = _correctionSpeed * Time.deltaTime;
             if (!stream.HasHit)
             {
@@ -201,6 +208,8 @@ namespace WaterChaos.Teammate
 
             _raise = Mathf.Clamp(_raise, -2f, 8f);
         }
+
+        private Transform ForcedRoot => _forcedBody != null ? _forcedBody.transform : _forced;
 
         private static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
     }

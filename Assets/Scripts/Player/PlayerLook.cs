@@ -1,12 +1,12 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using WaterChaos.Settings;
 
 namespace WaterChaos.Player
 {
     public class PlayerLook : MonoBehaviour
     {
         [Header("Settings")]
-        [SerializeField] private float _sensitivity = 0.15f;
         [SerializeField] private float _maxLookAngle = 85f;
 
         [Header("References")]
@@ -52,8 +52,10 @@ namespace WaterChaos.Player
         {
             Vector2 mouseDelta = Mouse.current.delta.ReadValue();
 
-            float mouseX = mouseDelta.x * _sensitivity;
-            float mouseY = mouseDelta.y * _sensitivity;
+            // Set by the player in the pause menu (P).
+            float sensitivity = GameSettings.MouseSensitivity;
+            float mouseX = mouseDelta.x * sensitivity;
+            float mouseY = mouseDelta.y * sensitivity;
 
             transform.Rotate(Vector3.up * mouseX);
 

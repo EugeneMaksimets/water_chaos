@@ -141,6 +141,8 @@ namespace WaterChaos.UI
             text.alignment = alignment;
             text.color = Color.white;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            // A line taller than its box is drawn anyway, not dropped (PT Sans lines are taller than the old font's).
+            text.verticalOverflow = VerticalWrapMode.Overflow;
             text.raycastTarget = false;
             text.gameObject.AddComponent<Shadow>();
             return text;

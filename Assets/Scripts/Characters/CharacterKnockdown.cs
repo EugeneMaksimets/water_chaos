@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using WaterChaos.Common;
@@ -6,38 +5,33 @@ using WaterChaos.Interaction;
 using WaterChaos.Soap;
 using WaterChaos.Water;
 using WaterChaos.Sounds;
+using WaterChaos.Teammate;
 
 namespace WaterChaos.Characters
 {
     /// <summary>
     /// A strong stream of plain or toxic water, or of gasoline that does not burn, knocks the character down; soapy water
-    /// never does (it lifts in a bubble). A teammate tips over around the feet in the stream's direction and goes limp
-    /// (DOTween on the body and a few bones); the player falls with the camera. They get up after at most a second on the
-    /// ground (sooner once the stream stops) and cannot be knocked down again for a moment; a teammate turns to the
-    /// nearest fire and carries on.
+    /// never does (it lifts in a bubble). A teammate plays the "fall on the backside" animation (Animator state FallSit),
+    /// sits, then plays GetUp and goes back to what it was doing; the player falls with the camera. They get up after at
+    /// most a second on the ground (sooner once the stream stops; a teammate sits at least until the fall has played) and cannot be knocked down again for a moment, nor by the same unbroken
+    /// stream: one stream knocks down once. The stream throws the character back along it, farther the stronger it is
+    /// (<see cref="Knockback"/>), never through walls (CharacterController). A teammate turns to face the stream as it
+    /// falls, so it lands on its back along the push; after getting up it turns to the nearest fire and carries on.
     /// Sits next to the character's collider, like every impact receiver.
     /// </summary>
     public sealed class CharacterKnockdown : MonoBehaviour, IWaterImpactReceiver, IFlameHitReceiver
     {
         private enum FallStyle
         {
-            /// <summary>The model tips over around its feet (teammates).</summary>
-            TipOver,
+            /// <summary>Fall and get-up animations of the model (teammates).</summary>
+            Animation,
 
             /// <summary>The first-person camera drops and looks up (the player).</summary>
             Camera,
         }
 
-        // Bones that go limp while a teammate lies on the ground, with how far each may sag, in degrees (°):
-        // the trunk and legs only a little, so the body stays flat on the ground.
-        private static readonly string[] LimpBones = { "Spine", "Neck", "UpperArm.L", "UpperArm.R", "LowerArm.L", "LowerArm.R", "UpperLeg.L", "UpperLeg.R", "LowerLeg.L", "LowerLeg.R" };
-        private static readonly float[] LimpAngles = { 8f, 15f, 35f, 35f, 30f, 30f, 10f, 10f, 20f, 20f };
-
-        // Height of the hips above the ground while lying, in meters (m).
-        private const float LyingHipsHeight = 0.2f;
-
         [Header("Knockdown")]
-        [SerializeField] private FallStyle _style = FallStyle.TipOver;
+        [SerializeField] private FallStyle _style = FallStyle.Animation;
 
         [Tooltip("Impact force that counts as pushing, in newtons (N).")]
         [SerializeField, Min(0f)] private float _minForce = 40f;
@@ -54,11 +48,21 @@ namespace WaterChaos.Characters
         [Tooltip("After getting up the character cannot be knocked down for this long, in seconds (s).")]
         [SerializeField, Min(0f)] private float _immunityTime = 1.5f;
 
-        [Header("Tip Over")]
-        [Tooltip("The model that tips over (its pivot at the feet).")]
-        [SerializeField] private Transform _model;
+        [Header("Knockback")]
+        [Tooltip("Push back along the stream at the knockdown force (Min Force), in meters (m).")]
+        [SerializeField, Min(0f)] private float _minKnockback = 0.2f;
 
-        [Tooltip("The model's animator, paused while lying.")]
+        [Tooltip("Push back at Full Force and above, in meters (m).")]
+        [SerializeField, Min(0f)] private float _maxKnockback = 1.5f;
+
+        [Tooltip("Stream force that throws the character the full distance, in newtons (N); the strongest stream gives 200 N.")]
+        [SerializeField, Min(0f)] private float _fullForce = 200f;
+
+        [Tooltip("How long the push back lasts, in seconds (s).")]
+        [SerializeField, Min(0.05f)] private float _knockbackTime = 0.45f;
+
+        [Header("Animation")]
+        [Tooltip("The model's animator; needs the FallSit and GetUp states (Water Chaos/Build Teammate Fall Animations).")]
         [SerializeField] private Animator _animator;
 
         [Header("Camera")]
@@ -75,13 +79,18 @@ namespace WaterChaos.Characters
         [Tooltip("A teammate turns to the nearest burning fire within this distance, in meters (m); 0 = never turns.")]
         [SerializeField, Min(0f)] private float _fireSearchRadius = 30f;
 
-        private readonly List<Transform> _limbs = new List<Transform>();
-        private readonly List<float> _limbSag = new List<float>();
-        private Transform _hips;
-        private readonly List<Quaternion> _limbRest = new List<Quaternion>();
+        private static readonly int FallState = Animator.StringToHash("FallSit");
+        private static readonly int GetUpState = Animator.StringToHash("GetUp");
+
+        // Lengths of the FallSit and GetUp clips, and the shortest time sitting after the fall, in seconds (s).
+        private const float FallTime = 0.55f;
+        private const float GetUpTime = 1.1f;
+        private const float MinSitTime = 0.6f;
+
         private SoapBubbleController _bubble;
-        private Quaternion _modelRest;
-        private Vector3 _modelRestPosition;
+        private CharacterController _body;
+        private TeammateAim _aim;
+        private int _restoreState;
         private Vector3 _cameraRestPosition;
         private Quaternion _cameraRestRotation;
         private Sequence _sequence;
@@ -90,14 +99,19 @@ namespace WaterChaos.Characters
         private float _downSince;
         private float _immuneUntil;
         private float _lastFlame = float.NegativeInfinity;
-        private Vector3 _feet;
-        private Vector3 _fallAxis;
-        private Vector3 _fallStartPosition;
-        private Quaternion _fallStartRotation;
-        private float _tilt;
         private float _lastPushTime = float.NegativeInfinity;
         private float _lastPushStep = -1f;
         private bool _gettingUp;
+
+        // The strongest hit of the current push, in newtons (N), and the push back it started.
+        private float _pushForce;
+        private Vector3 _knockbackDirection;
+        private float _knockbackDistance;
+        private float _knockbackTravelled;
+        private float _knockbackElapsed;
+
+        // Got up while the stream still pressed: no new fall until it stops for a moment.
+        private bool _waitForRelease;
 
         /// <summary>Lying on the ground (falling, down or getting up).</summary>
         public bool IsDown { get; private set; }
@@ -105,22 +119,9 @@ namespace WaterChaos.Characters
         private void Awake()
         {
             _bubble = GetComponent<SoapBubbleController>();
-
-            if (_animator != null)
-            {
-                foreach (Transform bone in _animator.GetComponentsInChildren<Transform>(true))
-                {
-                    int index = System.Array.IndexOf(LimpBones, bone.name);
-                    if (index >= 0)
-                    {
-                        _limbs.Add(bone);
-                        _limbSag.Add(LimpAngles[index]);
-                    }
-
-                    if (bone.name == "Hips")
-                        _hips = bone;
-                }
-            }
+            _body = GetComponent<CharacterController>();
+            // A teammate's aim turns the body to its target: on the ground it would spin the sitting body.
+            _aim = GetComponentInChildren<TeammateAim>();
         }
 
         private void OnDestroy()
@@ -137,7 +138,14 @@ namespace WaterChaos.Characters
         public void ReceiveImpact(in WaterImpact impact)
         {
             // Soapy water lifts in a bubble instead; lit gasoline burns instead of pushing.
-            if (impact.IsSoapy || impact.Force < _minForce || Time.time < _immuneUntil)
+            if (impact.IsSoapy || impact.Force < _minForce)
+                return;
+            if (_waitForRelease)
+            {
+                _lastPushTime = Time.time;
+                return;
+            }
+            if (Time.time < _immuneUntil)
                 return;
             if (impact.Liquid.IsFlammable() && Time.time - _lastFlame < 0.3f)
                 return;
@@ -152,8 +160,9 @@ namespace WaterChaos.Characters
             }
 
             _lastPushTime = Time.time;
+            _pushForce = Mathf.Max(_pushForce, impact.Force);
             if (!IsDown && _pushed >= _pushTime)
-                KnockDown(impact.Direction);
+                KnockDown(impact.Direction, _pushForce);
         }
 
         /// <summary>Slips (e.g. on ice): falls at once, toward <paramref name="direction"/>, and gets up as after a push.</summary>
@@ -163,24 +172,34 @@ namespace WaterChaos.Characters
                 return;
 
             _lastPushTime = Time.time;
-            KnockDown(direction);
+            KnockDown(direction, 0f);
         }
 
         private void Update()
         {
             if (!IsDown)
             {
-                // The push has to be continuous: a short gap starts it over.
+                // The push has to be continuous: a short gap starts it over (and lets a new stream knock down again).
                 if (Time.time - _lastPushTime > 0.2f)
+                {
                     _pushed = 0f;
+                    _pushForce = 0f;
+                    _waitForRelease = false;
+                }
                 return;
             }
 
-            if (!_gettingUp && (Time.time - _lastPushTime > _recoverDelay || Time.time - _downSince >= _maxLieTime))
+            MoveBack(Time.deltaTime);
+
+            // A teammate sits at least until the fall has played and a moment more.
+            float lying = Time.time - _downSince;
+            bool sat = _style != FallStyle.Animation || lying >= FallTime + MinSitTime;
+            if (!_gettingUp && sat && (Time.time - _lastPushTime > _recoverDelay || lying >= _maxLieTime))
                 GetUp();
         }
 
-        private void KnockDown(Vector3 direction)
+        /// <param name="force">Force of the stream, in newtons (N); 0 = no push back (a slip).</param>
+        private void KnockDown(Vector3 direction, float force)
         {
             IsDown = true;
             _gettingUp = false;
@@ -188,48 +207,49 @@ namespace WaterChaos.Characters
             Sound.Play(SoundId.Knockdown, transform.position);
             Suspend(true);
             _sequence?.Kill();
+            StartKnockback(direction, force);
 
             if (_style == FallStyle.Camera)
                 FallCamera();
             else
-                TipOver(direction);
+                PlayFall();
         }
 
-        private void TipOver(Vector3 direction)
+        private void StartKnockback(Vector3 direction, float force)
         {
-            if (_model == null)
+            Vector3 flat = Vector3.ProjectOnPlane(direction, Vector3.up);
+            _knockbackDirection = flat.sqrMagnitude > 0.0001f ? flat.normalized : -transform.forward;
+            _knockbackDistance = force > 0f
+                ? Knockback.Distance(force, _minForce, _fullForce, _minKnockback, _maxKnockback)
+                : 0f;
+            _knockbackTravelled = 0f;
+            _knockbackElapsed = 0f;
+
+            // The fall animation is backwards: face the stream, so the body lands along the push.
+            if (_style == FallStyle.Animation && force > 0f)
+                transform.DORotateQuaternion(Quaternion.LookRotation(-_knockbackDirection), 0.15f).SetLink(gameObject);
+        }
+
+        // Slides back along the stream, fast at first, then slowing down; the CharacterController stops it at walls.
+        private void MoveBack(float deltaTime)
+        {
+            if (_knockbackElapsed >= _knockbackTime || _body == null || !_body.enabled)
                 return;
 
-            Vector3 flat = Vector3.ProjectOnPlane(direction, Vector3.up);
-            if (flat.sqrMagnitude < 0.001f)
-                flat = -transform.forward;
-            Vector3 axis = Vector3.Cross(Vector3.up, flat.normalized);
+            _knockbackElapsed += deltaTime;
+            float travelled = Knockback.Travelled(_knockbackDistance, _knockbackElapsed / _knockbackTime);
+            _body.Move(_knockbackDirection * (travelled - _knockbackTravelled));
+            _knockbackTravelled = travelled;
+        }
 
-            _modelRest = _model.localRotation;
-            _modelRestPosition = _model.localPosition;
-            if (_animator != null)
-                _animator.enabled = false;
 
-            _limbRest.Clear();
-            foreach (Transform limb in _limbs)
-                _limbRest.Add(limb.localRotation);
+        private void PlayFall()
+        {
+            if (_animator == null)
+                return;
 
-            // Around the feet (the character's root stands on the ground), whatever the model's own pivot.
-            _feet = transform.position;
-            _fallAxis = axis;
-            _fallStartPosition = _model.position;
-            _fallStartRotation = _model.rotation;
-
-            _sequence = DOTween.Sequence().SetLink(gameObject);
-            _sequence.Append(DOVirtual.Float(0f, 85f, 0.5f, ApplyTilt).SetEase(Ease.OutBounce));
-
-            // Limp: every listed bone sags a little, each its own way.
-            for (int i = 0; i < _limbs.Count; i++)
-            {
-                float limit = _limbSag[i];
-                Quaternion sag = Quaternion.Euler(Random.Range(-limit, limit), Random.Range(-limit * 0.5f, limit * 0.5f), Random.Range(-limit, limit));
-                _sequence.Join(_limbs[i].DOLocalRotateQuaternion(_limbRest[i] * sag, 0.6f).SetEase(Ease.OutBack));
-            }
+            _restoreState = _animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
+            _animator.CrossFadeInFixedTime(FallState, 0.1f);
         }
 
         private void FallCamera()
@@ -256,16 +276,11 @@ namespace WaterChaos.Characters
                 _sequence.Append(_camera.DOLocalMove(_cameraRestPosition, 0.5f).SetEase(Ease.OutBack));
                 _sequence.Join(_camera.DOLocalRotateQuaternion(_cameraRestRotation, 0.5f));
             }
-            else if (_model != null)
+            else if (_animator != null)
             {
-                for (int i = 0; i < _limbs.Count; i++)
-                    _sequence.Join(_limbs[i].DOLocalRotateQuaternion(_limbRest[i], 0.3f));
-                _sequence.Append(DOVirtual.Float(_tilt, 0f, 0.5f, ApplyTilt).SetEase(Ease.OutQuad));
-                _sequence.AppendCallback(() =>
-                {
-                    _model.localPosition = _modelRestPosition;
-                    _model.localRotation = _modelRest;
-                });
+                _animator.CrossFadeInFixedTime(GetUpState, 0.1f);
+                _sequence.AppendInterval(GetUpTime);
+                _sequence.AppendCallback(() => _animator.CrossFadeInFixedTime(_restoreState, 0.25f));
 
                 Transform fire = FindNearestFire();
                 if (fire != null)
@@ -279,31 +294,14 @@ namespace WaterChaos.Characters
             _sequence.OnComplete(Recovered);
         }
 
-        /// <summary>Tips the model by <paramref name="angle"/> degrees around the feet, lifting it a little so it lies on the ground.</summary>
-        private void ApplyTilt(float angle)
-        {
-            _tilt = angle;
-            Quaternion tilt = Quaternion.AngleAxis(angle, _fallAxis);
-            _model.SetPositionAndRotation(_feet + tilt * (_fallStartPosition - _feet), tilt * _fallStartRotation);
-
-            // Whatever the model's own pivot: lying, the hips rest just above the ground the character stood on.
-            if (_hips != null)
-            {
-                float share = Mathf.Clamp01(angle / 85f);
-                float correction = (_feet.y + LyingHipsHeight - _hips.position.y) * share;
-                _model.position += Vector3.up * correction;
-            }
-        }
-
         private void Recovered()
         {
             _immuneUntil = Time.time + _immunityTime;
-            if (_animator != null)
-                _animator.enabled = true;
             Suspend(false);
             IsDown = false;
             _gettingUp = false;
             _pushed = 0f;
+            _waitForRelease = Time.time - _lastPushTime <= 0.2f;
         }
 
         private Transform FindNearestFire()
@@ -333,12 +331,18 @@ namespace WaterChaos.Characters
         {
             // Locks, not plain switching: a bubble or a pause may hold the same parts at the same time.
             foreach (Behaviour part in _suspend)
-            {
-                if (suspend)
-                    BehaviourLocks.Lock(part, this);
-                else
-                    BehaviourLocks.Unlock(part, this);
-            }
+                SetLocked(part, suspend);
+            SetLocked(_aim, suspend);
+        }
+
+        private void SetLocked(Behaviour part, bool locked)
+        {
+            if (part == null)
+                return;
+            if (locked)
+                BehaviourLocks.Lock(part, this);
+            else
+                BehaviourLocks.Unlock(part, this);
         }
     }
 }

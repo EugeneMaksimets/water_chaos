@@ -22,7 +22,7 @@ namespace WaterChaos.Characters
         [SerializeField, Min(0f)] private float _duration = 5f;
 
         [Tooltip("After a stun, no new hit stuns for this long, in seconds (s).")]
-        [SerializeField, Min(0f)] private float _immunity = 3f;
+        [SerializeField, Min(0f)] private float _immunity = 5f;
 
         [Tooltip("Switched off while stunned (the player's input, movement and look).")]
         [SerializeField] private Behaviour[] _suspend = new Behaviour[0];
@@ -33,6 +33,9 @@ namespace WaterChaos.Characters
 
         [Tooltip("Teammate: the nozzle that aims at whoever hit them.")]
         [SerializeField] private TeammateAim _aim;
+
+        [Tooltip("While knocked down by the stream the view is left to the fall; the one on this object otherwise.")]
+        [SerializeField] private CharacterKnockdown _knockdown;
 
         [Tooltip("How fast the player's view turns to the shooter, in degrees per second (°/s).")]
         [SerializeField, Min(0f)] private float _turnSpeed = 240f;
@@ -59,6 +62,8 @@ namespace WaterChaos.Characters
                 _look = GetComponent<PlayerLook>();
             if (_aim == null)
                 _aim = GetComponentInChildren<TeammateAim>();
+            if (_knockdown == null)
+                _knockdown = GetComponent<CharacterKnockdown>();
         }
 
         private void OnDisable()
@@ -98,7 +103,9 @@ namespace WaterChaos.Characters
                 return;
             }
 
-            if (_look != null && _shooter != null)
+            // Lying on the ground the fall owns the camera; turning it here would cancel the fall.
+            bool down = _knockdown != null && _knockdown.IsDown;
+            if (_look != null && _shooter != null && !down)
                 _look.TurnTowards(_shooter.position, _turnSpeed * Time.deltaTime);
         }
 

@@ -8,8 +8,8 @@ namespace WaterChaos.UI
 {
     /// <summary>
     /// Story card at the side of the screen; the game keeps running. The card slides in, its text is typed out,
-    /// then it stays for a while (a ring around the Esc key fills meanwhile) and slides away by itself.
-    /// Esc closes it early, but only once the text is fully typed. Messages queue up, so two cards never show at once.
+    /// then it stays for a while (a ring around the R key fills meanwhile) and slides away by itself.
+    /// R closes it early (not Esc: in the browser Esc leaves fullscreen and frees the mouse), but only once the text is fully typed. Messages queue up, so two cards never show at once.
     /// </summary>
     public sealed class StoryPanelView : MonoBehaviour
     {
@@ -41,14 +41,14 @@ namespace WaterChaos.UI
         [SerializeField] private int _sortingOrder = 100;
 
         [Header("Text")]
-        [Tooltip("Caption next to the Esc key.")]
+        [Tooltip("Caption next to the R key.")]
         [SerializeField] private string _closeText = "Закрити";
 
         [Header("Timing")]
         [Tooltip("Letters typed per second (1/s).")]
         [SerializeField, Min(1f)] private float _lettersPerSecond = 45f;
 
-        [Tooltip("How long the typed card stays before it slides away, in seconds (s). The Esc ring fills over this time.")]
+        [Tooltip("How long the typed card stays before it slides away, in seconds (s). The R ring fills over this time.")]
         [SerializeField, Min(0.5f)] private float _holdTime = 5f;
 
         [Tooltip("Slide in/out time, in seconds (s).")]
@@ -131,7 +131,7 @@ namespace WaterChaos.UI
             _progress.fillAmount = Mathf.Clamp01(_held / _holdTime);
 
             Keyboard keyboard = Keyboard.current;
-            bool closePressed = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
+            bool closePressed = keyboard != null && keyboard.rKey.wasPressedThisFrame;
             bool nextWaiting = _queue.Count > 0 && _held >= _minReadTime;
 
             if (closePressed || nextWaiting || _held >= _holdTime)
@@ -191,7 +191,7 @@ namespace WaterChaos.UI
             _group.gameObject.SetActive(false);
         }
 
-        // The card grows with the text: speaker on top, body, then the Esc prompt at the bottom.
+        // The card grows with the text: speaker on top, body, then the R prompt at the bottom.
         private void Layout(bool hasSpeaker)
         {
             float top = hasSpeaker ? 64f : 28f;
@@ -230,7 +230,7 @@ namespace WaterChaos.UI
             BuildFooter();
         }
 
-        // Esc key in the bottom right corner with a ring around it that fills while the card stays.
+        // R key in the bottom right corner with a ring around it that fills while the card stays.
         private void BuildFooter()
         {
             RectTransform footer = HudWidgets.CreateRect("Footer", _card, Vector2.zero, new Vector2(240f, 56f));
@@ -253,8 +253,8 @@ namespace WaterChaos.UI
             _progress.fillClockwise = true;
             _progress.fillAmount = 0f;
 
-            Text key = HudWidgets.CreateText("Key", footer, keyPosition, keySize, 15, TextAnchor.MiddleCenter);
-            key.text = "Esc";
+            Text key = HudWidgets.CreateText("Key", footer, keyPosition, keySize, 22, TextAnchor.MiddleCenter);
+            key.text = "R";
             key.fontStyle = FontStyle.Bold;
 
             Text caption = HudWidgets.CreateText("Caption", footer, new Vector2(keyPosition.x - keySize.x * 0.5f - 70f, 0f),
