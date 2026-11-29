@@ -96,6 +96,30 @@ namespace WaterChaos.Water
         }
 
         /// <summary>
+        /// Height of the arc where it is <paramref name="distance"/> meters (m) from <paramref name="from"/> on the ground
+        /// plane (along the first <paramref name="count"/> points). False if the arc ends before it gets that far.
+        /// </summary>
+        public static bool TryGetHeightAt(Vector3[] points, int count, Vector3 from, float distance, out float height)
+        {
+            for (int i = 0; i < count - 1; i++)
+            {
+                float near = Flat(points[i] - from);
+                float far = Flat(points[i + 1] - from);
+                if (near <= distance && far >= distance)
+                {
+                    float t = far > near ? (distance - near) / (far - near) : 0f;
+                    height = Mathf.Lerp(points[i].y, points[i + 1].y, t);
+                    return true;
+                }
+            }
+
+            height = 0f;
+            return false;
+        }
+
+        private static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
+
+        /// <summary>
         /// Shortens the arc to <paramref name="maxLength"/> meters (m) measured along it:
         /// the last kept point is moved onto that length. Returns how many points are kept (at least 2).
         /// </summary>

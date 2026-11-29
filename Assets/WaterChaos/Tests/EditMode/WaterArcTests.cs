@@ -196,5 +196,32 @@ namespace WaterChaos.Tests
             Assert.Greater(points[5].x, 0f);
             Assert.AreEqual(0f, points[9].z, 1e-4f);
         }
+
+        [Test]
+        public void TryGetHeightAt_InterpolatesHeightWhereTheArcPassesTheDistance()
+        {
+            Vector3[] points = { new Vector3(0f, 2f, 0f), new Vector3(0f, 1.5f, 4f), new Vector3(0f, 0f, 8f) };
+
+            bool passes = WaterArc.TryGetHeightAt(points, 3, Vector3.zero, 6f, out float height);
+
+            Assert.IsTrue(passes);
+            Assert.AreEqual(0.75f, height, 1e-4f);
+        }
+
+        [Test]
+        public void TryGetHeightAt_ArcEndsShort_ReturnsFalse()
+        {
+            Vector3[] points = { new Vector3(0f, 2f, 0f), new Vector3(0f, 0f, 5f) };
+
+            Assert.IsFalse(WaterArc.TryGetHeightAt(points, 2, Vector3.zero, 6f, out _));
+        }
+
+        [Test]
+        public void TryGetHeightAt_UsesOnlyVisiblePoints()
+        {
+            Vector3[] points = { new Vector3(0f, 2f, 0f), new Vector3(0f, 1f, 3f), new Vector3(0f, 0f, 10f) };
+
+            Assert.IsFalse(WaterArc.TryGetHeightAt(points, 2, Vector3.zero, 6f, out _));
+        }
     }
 }

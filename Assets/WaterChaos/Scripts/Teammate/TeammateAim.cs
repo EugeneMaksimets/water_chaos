@@ -70,10 +70,12 @@ namespace WaterChaos.Teammate
         /// <summary>Aims at <paramref name="target"/> instead of fires for <paramref name="seconds"/> (s).</summary>
         public void ForceTarget(Transform target, float seconds)
         {
+            // Hit again by the same one: keep the height that already reaches them.
+            if (target != _forced)
+                _raise = 0f;
             _forced = target;
             _forcedBody = target != null ? target.GetComponentInParent<CharacterController>() : null;
             _forcedUntil = Time.time + Mathf.Max(0f, seconds);
-            _raise = 0f;
         }
 
         // Where the nozzle points: the forced target, else the fire; false when there is nothing to aim at.
@@ -186,9 +188,11 @@ namespace WaterChaos.Teammate
         /// <summary>Raises the aim while the stream falls short of the fire, lowers it while it lands high above.</summary>
         private void CorrectHeight(WaterStream stream, Transform spout, Vector3 fire)
         {
-            // The stream already lands on the forced target: keep the aim where it is.
-            if (IsForced && stream.HasHit && stream.HitCollider != null && stream.HitCollider.transform.IsChildOf(ForcedRoot))
+            if (IsForced)
+            {
+                CorrectHeightOnBody(stream, spout, fire);
                 return;
+            }
 
             float step = _correctionSpeed * Time.deltaTime;
             if (!stream.HasHit)
@@ -207,6 +211,23 @@ namespace WaterChaos.Teammate
             }
 
             _raise = Mathf.Clamp(_raise, -2f, 8f);
+        }
+
+        /// <summary>
+        /// A character has to be hit in the body, not at its feet: the height of the stream where it passes the
+        /// character is brought to the middle of the body. Kept as is while the stream lands on the character.
+        /// </summary>
+        private void CorrectHeightOnBody(WaterStream stream, Transform spout, Vector3 body)
+        {
+            if (stream.HasHit && stream.HitCollider != null && stream.HitCollider.transform.IsChildOf(ForcedRoot))
+                return;
+
+            // Ending before the character (falling short, or on its feet) counts as too low.
+            float error = WaterArc.TryGetHeightAt(stream.Points, stream.VisiblePointCount, spout.position,
+                Flat(body - spout.position), out float height)
+                ? body.y - height
+                : 1f;
+            _raise = Mathf.Clamp(_raise + Mathf.Clamp(error, -1f, 1f) * _correctionSpeed * Time.deltaTime, -2f, 8f);
         }
 
         private Transform ForcedRoot => _forcedBody != null ? _forcedBody.transform : _forced;
